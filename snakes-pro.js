@@ -1,8 +1,8 @@
 import {randomBytes,randomInt} from 'node:crypto';
-export const ladders={3:22,14:35,27:50,42:63,61:82,80:99};
-export const snakes={17:7,34:12,48:26,64:45,79:43,93:73,98:78};
+export const ladders={3:22,15:36,30:51,41:81,65:84,66:95};
+export const snakes={37:4,34:7,49:12,64:44,79:42,93:73,98:78};
 export const specials={5:'jump',10:'shield',19:'trap',24:'extra',31:'swap',38:'freeze',46:'shield',53:'jump',58:'trap',68:'extra',75:'swap',85:'freeze',90:'shield',96:'jump'};
-const events=[{type:'ladder',from:21,to:39,label:'🪜 انفتح طريق سري'},{type:'snake',from:67,to:51,label:'🐍 ظهر ثعبان غاضب'},{type:'ladder',from:56,to:76,label:'✨ سلم مفاجئ'},{type:'snake',from:89,to:70,label:'⚠️ فخ الثعبان'}];
+const events=[{type:'ladder',from:21,to:39,label:'🪜 انفتح طريق سري'},{type:'snake',from:67,to:47,label:'🐍 ظهر ثعبان غاضب'},{type:'ladder',from:54,to:74,label:'✨ سلم مفاجئ'},{type:'snake',from:89,to:69,label:'⚠️ فخ الثعبان'}];
 const id=()=>randomBytes(16).toString('hex'),name=x=>typeof x==='string'?x.trim().slice(0,24):'',avatar=x=>typeof x==='string'&&x.length<160000&&(/^(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+|emoji:.{1,16})$/u.test(x)||/^https:\/\/[^\s<>"']+$/.test(x))?x:'';
 export function installSnakesPro(io,gate){
 const ns=io.of('/snakes-pro'),rooms=new Map(),TTL=7200000;
@@ -26,7 +26,7 @@ if(g.event&&g.event.until<g.moves)g.event=null;
 if(g.moves%5===0){const e=events[randomInt(events.length)];g.event={...e,until:g.moves+4}}
 if(landing!==from){const ev=g.event?.from===landing?g.event:null;const up=ev?.type==='ladder'?ev.to:ladders[landing],down=ev?.type==='snake'?ev.to:snakes[landing];if(up){to=up;kind='ladder';label='🪜 '+p.name+' صعد إلى '+to}else if(down){if(p.shield){p.shield=false;kind='shield';label='🛡 الدرع حماك من الثعبان'}else{to=down;kind='snake';label='🐍 '+p.name+' نزل إلى '+to}}else switch(specials[landing]){case 'jump':to=Math.min(100,landing+4);kind='jump';label='🚀 قفزة أربع خانات';break;case 'trap':to=Math.max(1,landing-4);kind='trap';label='💥 فخ! رجوع أربع خانات';break;case 'shield':p.shield=true;kind='shield';label='🛡 درع يحميك من ثعبان واحد';break;case 'extra':extra=true;kind='extra';label='🎲 رمية إضافية!';break;case 'swap':{let j=g.players.map((q,j)=>({q,j})).filter(x=>x.j!==i).sort((a,b)=>b.q.pos-a.q.pos)[0]?.j;if(j!==undefined){other={seat:j,from:g.players[j].pos,to:landing};to=other.from;g.players[j].pos=landing;kind='swap';label='🔄 تبديل مع '+g.players[j].name}break}case 'freeze':{let j=(i+1)%g.players.length;g.players[j].frozen=1;kind='freeze';label='❄️ '+g.players[j].name+' يفوّت دورًا';break}}}else label='🎲 تحتاج رقمًا مناسبًا للوصول إلى 100';
 p.pos=to;g.seq++;g.last={seq:g.seq,seat:i,dice,from,landing,to,kind,label,other};g.phase='moving';let won=to===100;
-const ms=1250+Math.abs(landing-from)*245+(kind==='normal'?0:1500)+(kind==='trap'?Math.abs(landing-to)*420+480:kind==='ladder'?2300:kind==='jump'?1950:to!==landing?1100:kind!=='normal'?700:0)+500;
+const ms=1250+Math.abs(landing-from)*245+(kind==='normal'?0:1500)+(kind==='trap'?Math.abs(landing-to)*420+480:kind==='ladder'?3700:kind==='snake'?2500:kind==='jump'?1950:to!==landing?1100:kind!=='normal'?700:0)+500;
 later(g,()=>{if(won){g.winner=p.name;g.phase='finished';stop(g);send(g)}else advance(g,extra)},ms);send(g)}
 function leave(s,explicit){let g=get(s);if(!g)return;let i=seat(g,s);s.data.room=null;g.watchers.delete(s.id);if(i>=0){let p=g.players[i];if(explicit&&g.phase==='waiting')g.players.splice(i,1);else{p.sid=null;if(explicit){p.bot=true;p.token=null}}}
 if(!g.players.some(p=>!p.bot)){stop(g);clearTimeout(g.expire);rooms.delete(g.id);list();return}expire(g);if(explicit&&i===g.turn&&g.phase==='play')schedule(g);send(g)}
