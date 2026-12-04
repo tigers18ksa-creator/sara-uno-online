@@ -1,6 +1,7 @@
 import webpush from 'web-push';
 import {installHockey} from './hockey.js';
 import {installBaloot} from './baloot.js';
+import {installDrawGuess} from './draw-guess.js';
 import {installMonopoly} from './monopoly.js';
 import {installVideoTrim} from './video-trim-server.js';
 import {installSnakesPro} from './snakes-pro.js';
@@ -279,4 +280,4 @@ function saraAnnouncementAttach(socket,ownerCheck){
 io.on('connection',s=>saraAnnouncementAttach(s,()=>{const u=users.get(s.data.token);return !!(u&&u.sid===s.id&&u.primary)}));
 io.of('/guest').on('connection',s=>saraAnnouncementAttach(s,()=>false));
 
-installHockey(io);installMonopoly(io);installMafia(io,gameGate);installSnakes(io);installSnakesPro(io,gameGate);installSalon(io);installBaloot(io,gameGate);setupPremiumGames(io,gameGate);Promise.all([loadPersistentGamesGate(),loadSharedWallpaper(),loadRoomGate()]).then(()=>http.listen(process.env.PORT||3000,'0.0.0.0'));
+installHockey(io);installMonopoly(io);installMafia(io,gameGate);installSnakes(io);installSnakesPro(io,gameGate);installSalon(io);installBaloot(io,gameGate);installDrawGuess(io,gameGate);setupPremiumGames(io,gameGate);Promise.all([loadPersistentGamesGate(),loadSharedWallpaper(),loadRoomGate()]).then(()=>http.listen(process.env.PORT||3000,'0.0.0.0'));
