@@ -1,7 +1,7 @@
 import {randomBytes,randomInt} from 'node:crypto';
-export const ladders={3:22,15:36,30:51,41:81,65:84,72:92};
-export const snakes={37:4,34:7,49:12,64:44,79:42,93:73,98:78};
-export const specials={5:'jump',10:'shield',19:'trap',24:'extra',31:'swap',38:'freeze',46:'shield',53:'jump',58:'trap',68:'extra',75:'swap',85:'freeze',90:'shield',96:'jump'};
+export const ladders={3:22,8:13,15:36,30:51,41:81,47:54,65:84,72:92,86:95};
+export const snakes={34:7,37:4,40:21,49:12,56:45,64:44,79:42,93:73,94:87,98:78};
+export const specials={5:'jump',10:'shield',20:'trap',23:'extra',28:'swap',38:'freeze',46:'shield',53:'jump',58:'trap',68:'extra',75:'swap',85:'freeze',90:'shield',96:'jump'};
 const id=()=>randomBytes(16).toString('hex'),name=x=>typeof x==='string'?x.trim().slice(0,24):'',avatar=x=>typeof x==='string'&&x.length<160000&&(/^(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+|emoji:.{1,16})$/u.test(x)||/^https:\/\/[^\s<>"']+$/.test(x))?x:'';
 export function installSnakesPro(io,gate){
 const ns=io.of('/snakes-pro'),rooms=new Map(),TTL=7200000;
