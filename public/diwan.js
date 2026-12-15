@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),socket=window.saraBroadcastSocket||window.saraMainSocket;
 if(!socket||!$('saraDiwanOverlay'))return;
-const overlay=$('saraDiwanOverlay'),seats=$('saraDiwanSeats'),status=$('saraDiwanStatus'),count=$('saraDiwanCount');
+const overlay=$('saraDiwanOverlay'),modal=overlay.querySelector('.saraDiwanModal'),seats=$('saraDiwanSeats'),status=$('saraDiwanStatus'),count=$('saraDiwanCount');
 const pcs=new Map(),audios=new Map(),channels=new Map();let monitorAudio=null;let joined=false,pendingJoin=false,selfId=null,localStream=null,rawStream=null,audioCtx=null,mediaDest=null,echoNodes=null,micOn=false,members=[],musicOwner=null,volume=.85,incoming=null,musicUrl=null;
 const rtc={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
 function show(){overlay.hidden=false;overlay.style.display='flex';unlockAudio()}
@@ -12,8 +12,8 @@ function setStatus(t){status.textContent=t}
 async function unlockAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){window.__saraDiwanAudioCtx=window.__saraDiwanAudioCtx||new Ctx();if(window.__saraDiwanAudioCtx.state==='suspended')await window.__saraDiwanAudioCtx.resume()}for(const a of audios.values())a.play().catch(()=>{})}catch(e){}}
 const bgDB={open(){return new Promise((resolve,reject)=>{const q=indexedDB.open('sara-diwan-settings',1);q.onupgradeneeded=()=>q.result.createObjectStore('assets');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})},async put(blob){const db=await this.open();return new Promise((resolve,reject)=>{const tx=db.transaction('assets','readwrite');tx.objectStore('assets').put(blob,'background');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})},async get(){const db=await this.open();return new Promise((resolve,reject)=>{const q=db.transaction('assets').objectStore('assets').get('background');q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error)})}};
 let bgUrl=null;
-async function restoreBackground(){try{const blob=await bgDB.get();if(blob){bgUrl=URL.createObjectURL(blob);overlay.style.setProperty('--sara-diwan-bg','url("'+bgUrl+'")')}}catch(e){console.warn('Diwan background',e)}}
-$('saraDiwanBgFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return setStatus('اختر صورة للخلفية');if(f.size>8*1024*1024){setStatus('حجم الصورة يجب ألا يتجاوز 8 ميجابايت');e.target.value='';return}try{await bgDB.put(f);if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=URL.createObjectURL(f);overlay.style.setProperty('--sara-diwan-bg','url("'+bgUrl+'")');setStatus('تم حفظ الخلفية على هذا الجهاز')}catch(err){setStatus('تعذر حفظ الصورة على الجهاز')}});
+async function restoreBackground(){try{const blob=await bgDB.get();if(blob){bgUrl=URL.createObjectURL(blob);modal.style.setProperty('--sara-diwan-bg','url("'+bgUrl+'")')}}catch(e){console.warn('Diwan background',e)}}
+$('saraDiwanBgFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return setStatus('اختر صورة للخلفية');if(f.size>8*1024*1024){setStatus('حجم الصورة يجب ألا يتجاوز 8 ميجابايت');e.target.value='';return}try{await bgDB.put(f);if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=URL.createObjectURL(f);modal.style.setProperty('--sara-diwan-bg','url("'+bgUrl+'")');setStatus('تم حفظ الخلفية على هذا الجهاز')}catch(err){setStatus('تعذر حفظ الصورة على الجهاز')}});
 function sendSignal(to,data){socket.emit('diwanSignal',{to,data})}
 function closePeer(id){const pc=pcs.get(id);if(pc){pc.ontrack=null;pc.onicecandidate=null;pc.close()}pcs.delete(id);channels.delete(id);const a=audios.get(id);if(a){a.pause();a.srcObject=null;a.remove()}audios.delete(id)}
 function makePeer(id,initiator){if(pcs.has(id))return pcs.get(id);const pc=new RTCPeerConnection(rtc);pcs.set(id,pc);
