@@ -117,3 +117,5 @@
 /* Hidden overlays must never intercept taps while inactive. */
 #saraDiwanGameStage[hidden],#saraDiwanGamesQuickMenu[hidden]{display:none!important;pointer-events:none!important}
 #saraDiwanGameStage:not([hidden]),#saraDiwanGamesQuickMenu:not([hidden]){pointer-events:auto}
+
+.saraDiwanTopActions{display:flex;align-items:center;gap:7px}.saraDiwanTopActions button{border:1px solid #d5b16d;border-radius:18px;padding:6px 11px;background:#172b3d;color:#f6dfb4;font-weight:800;font-size:11px}.saraDiwanViewersPanel{margin:0 12px;padding:9px 12px;border:1px solid #c7a56888;border-radius:13px;background:#0e1a2bee;color:#f7e7ca;max-height:150px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.saraDiwanViewersPanel[hidden]{display:none!important}.saraDiwanViewerRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:#ffffff12;font-size:11px}.saraDiwanViewerRow small{color:#d8c49d;white-space:nowrap}.saraDiwanViewerEmpty{font-size:11px;color:#d8c49d;padding:5px}
