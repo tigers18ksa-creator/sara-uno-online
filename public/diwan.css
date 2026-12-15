@@ -113,3 +113,7 @@
  .saraDiwanToolbarActions button{font-size:9px!important;padding:6px 4px!important}
  .saraDiwanToolbarActions #saraDiwanBgButton{font-size:9px!important;padding:6px 4px!important}
 }
+
+/* Hidden overlays must never intercept taps while inactive. */
+#saraDiwanGameStage[hidden],#saraDiwanGamesQuickMenu[hidden]{display:none!important;pointer-events:none!important}
+#saraDiwanGameStage:not([hidden]),#saraDiwanGamesQuickMenu:not([hidden]){pointer-events:auto}
