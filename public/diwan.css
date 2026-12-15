@@ -1,6 +1,6 @@
 #saraDiwanOverlay{z-index:2147482000!important;background:rgba(8,12,22,.88)!important;backdrop-filter:blur(12px)!important;align-items:center!important;justify-content:center!important;padding:12px!important;box-sizing:border-box!important}
-.saraDiwanModal{--sara-diwan-bg:none;width:min(1100px,98vw)!important;max-width:1100px!important;height:min(94dvh,900px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;position:relative!important;isolation:isolate!important;background:linear-gradient(130deg,rgba(15,25,38,.88),rgba(32,26,42,.86)),var(--sara-diwan-bg)!important;background-size:cover!important;background-position:center!important;color:#fff7e8!important;border:1px solid #d9b878!important;border-radius:24px!important;box-shadow:0 24px 80px #000b,0 0 0 1px #fff2 inset!important}
-.saraDiwanModal:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#d8b66b35,transparent 55%),linear-gradient(180deg,#0d1727a8,#11182765)}
+.saraDiwanModal{--sara-diwan-bg:none;width:min(1100px,98vw)!important;max-width:1100px!important;height:min(94dvh,900px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;position:relative!important;isolation:isolate!important;background:linear-gradient(130deg,rgba(15,25,38,.42),rgba(32,26,42,.42)),var(--sara-diwan-bg)!important;background-size:cover!important;background-position:center!important;color:#fff7e8!important;border:1px solid #d9b878!important;border-radius:24px!important;box-shadow:0 24px 80px #000b,0 0 0 1px #fff2 inset!important}
+.saraDiwanModal:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#d8b66b18,transparent 55%),linear-gradient(180deg,#0d172740,#11182735)}
 .saraDiwanToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;background:linear-gradient(90deg,#122b3bdb,#1e2436d9);border-bottom:1px solid #d8b66b66;flex-shrink:0}
 .saraDiwanToolbar>div{display:flex;align-items:center;gap:9px}.saraDiwanToolbar b{font-size:18px;color:#ffe3ad}.saraDiwanToolbar small{font-size:11px;color:#d5d5d5}.saraDiwanLiveDot{width:9px;height:9px;border-radius:50%;background:#48e69b;box-shadow:0 0 12px #48e69b;display:inline-block}
 .saraDiwanBgButton{cursor:pointer;border:1px solid #d7b66e;border-radius:12px;padding:9px 13px;background:linear-gradient(135deg,#f4d99d,#b98b49);color:#1b2633;font-size:12px;font-weight:900;white-space:nowrap}
@@ -69,3 +69,8 @@
  .saraDiwanMain{grid-column:1;grid-row:1}
  .saraDiwanSeats{align-content:center!important}
 }
+
+.saraDiwanBgButton{cursor:pointer;font:inherit;color:#1b2c3c!important}
+.saraDiwanQuickActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 9px}
+.saraDiwanQuickActions button{border:1px solid #d9bb7d;border-radius:12px;padding:10px 8px;background:linear-gradient(145deg,#f5d99c,#bc914e);color:#1b2c3c;font-weight:900;box-shadow:0 4px 10px #0003}
+.saraDiwanQuickActions button:disabled{opacity:.45}
