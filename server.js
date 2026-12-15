@@ -319,5 +319,50 @@ function saraAnnouncementAttach(socket,ownerCheck){
 }
 io.on('connection',s=>saraAnnouncementAttach(s,()=>{const u=users.get(s.data.token);return !!(u&&u.sid===s.id&&u.primary)}));
 io.of('/guest').on('connection',s=>saraAnnouncementAttach(s,()=>false));
+const saraDiwanMembers=new Map();let saraDiwanMusicOwner=null;
+function saraDiwanSnapshot(){return [...saraDiwanMembers.entries()].map(([sid,m])=>({id:sid,userId:m.userId,name:m.name,avatar:m.avatar||'',mic:!!m.mic}))}
+function saraDiwanBroadcast(){io.to('sara-diwan').emit('diwanState',{members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner})}
+function saraDiwanRemove(socket){const m=saraDiwanMembers.get(socket.id);if(!m)return;saraDiwanMembers.delete(socket.id);socket.leave('sara-diwan');if(saraDiwanMusicOwner===socket.id){saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})}saraDiwanBroadcast()}
+function saraDiwanAttach(socket){
+ socket.on('diwanJoin',()=>{
+  const u=users.get(socket.data.token);
+  if(!u||u.sid!==socket.id)return socket.emit('diwanError','سجّل دخولك للمجلس أولاً');
+  const existing=[...saraDiwanMembers.entries()].find(([,m])=>m.userId===u.id);
+  if(existing&&existing[0]!==socket.id){saraDiwanMembers.delete(existing[0]);io.to(existing[0]).emit('diwanKicked','تم نقل اتصالك إلى الجهاز الحالي')}
+  if(!saraDiwanMembers.has(socket.id)&&saraDiwanMembers.size>=10)return socket.emit('diwanError','اكتملت مقاعد الديوان العشرة');
+  saraDiwanMembers.set(socket.id,{userId:u.id,name:u.name,avatar:u.avatar||'',mic:false});
+  socket.join('sara-diwan');
+  socket.emit('diwanJoined',{self:socket.id,members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner});
+  saraDiwanBroadcast();
+ });
+ socket.on('diwanLeave',()=>saraDiwanRemove(socket));
+ socket.on('diwanSignal',({to,data}={})=>{
+  if(!saraDiwanMembers.has(socket.id)||typeof to!=='string'||!saraDiwanMembers.has(to)||!data||typeof data!=='object')return;
+  let size=0;try{size=JSON.stringify(data).length}catch{return}
+  if(size>50000)return;
+  io.to(to).emit('diwanSignal',{from:socket.id,data});
+ });
+ socket.on('diwanMicState',mic=>{
+  const m=saraDiwanMembers.get(socket.id);if(!m)return;m.mic=!!mic;saraDiwanBroadcast()
+ });
+ socket.on('diwanChat',raw=>{
+  const m=saraDiwanMembers.get(socket.id);if(!m)return;
+  const now=Date.now();if(now-(socket.data.diwanChatAt||0)<650)return;socket.data.diwanChatAt=now;
+  const text=String(raw||'').trim().slice(0,350);if(!text)return;
+  io.to('sara-diwan').emit('diwanChat',{id:socket.id,name:m.name,text,time:now})
+ });
+ socket.on('diwanMusicLock',()=>{
+  const m=saraDiwanMembers.get(socket.id);if(!m)return;
+  if(saraDiwanMusicOwner&&saraDiwanMusicOwner!==socket.id)return socket.emit('diwanError','يوجد عضو يشغّل أغنية الآن');
+  saraDiwanMusicOwner=socket.id;io.to('sara-diwan').emit('diwanMusicState',{owner:socket.id,name:m.name})
+ });
+ socket.on('diwanMusicUnlock',()=>{
+  if(saraDiwanMusicOwner!==socket.id)return;
+  saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})
+ });
+ socket.on('disconnect',()=>saraDiwanRemove(socket));
+}
+io.on('connection',saraDiwanAttach);
+
 
 installHockey(io);installMonopoly(io);installMafia(io,gameGate);installSnakes(io);installSnakesPro(io,gameGate);installSalon(io);installBaloot(io,gameGate);const identifyCouncilGame=credentials=>{const token=credentials?.token,proof=credentials?.proof,secret=process.env.SARA_ROOM_PASSWORD;if(!secret||typeof token!=='string'||!/^[a-f0-9]{24}$/.test(token)||typeof proof!=='string'||!/^[a-f0-9]{64}$/.test(proof)||banned.has(token))return null;const expected=createHmac('sha256',secret).update('sara-session:'+token).digest('hex');if(!timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(proof,'hex')))return null;const u=users.get(token);if(!u||!u.name||(roomClosed&&!u.owner))return null;return {id:token,name:u.name}};installDrawGuess(io,gameGate,identifyCouncilGame);installBomb(io,gameGate,identifyCouncilGame);installBumper(io,gameGate,identifyCouncilGame);setupPremiumGames(io,gameGate);Promise.all([loadPersistentGamesGate(),loadSharedWallpaper(),loadRoomGate()]).then(()=>http.listen(process.env.PORT||3000,'0.0.0.0'));
