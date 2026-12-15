@@ -385,6 +385,7 @@ const aliases = {
   "لوحة فنية": ["رسمة", "لوحة"],
   "إطار صورة": ["برواز"],
   "مزهرية زجاج": ["فازة", "مزهرية"]
+};
 
 function forms(value) {
   const base = normalize(value);
