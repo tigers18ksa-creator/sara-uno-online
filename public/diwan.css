@@ -32,3 +32,21 @@
 .saraDiwanChat form{display:flex;gap:5px}.saraDiwanChat input{min-width:0;flex:1;background:#172b3d;color:#fff;border:1px solid #8b7652;border-radius:10px;padding:9px}#saraDiwanStopMusic{align-self:flex-start}
 @media(max-width:650px){#saraDiwanOverlay{padding:0!important}.saraDiwanModal{width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}.saraDiwanToolbar{padding:9px 12px}.saraDiwanToolbar b{font-size:16px}.saraDiwanBody{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(125px,.48fr);overflow:auto;padding:7px;gap:8px}.saraDiwanMain{overflow:visible;gap:8px}.saraDiwanSeats{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:0 0 auto}.saraDiwanSeat{min-height:83px;font-size:10px;padding:4px 2px;border-radius:12px!important}.saraDiwanSeat img,.saraDiwanSeat .saraDiwanAvatar{width:34px;height:34px}.saraDiwanSeat .saraDiwanAvatar{font-size:20px}.saraDiwanSeat b{font-size:9px}.saraDiwanSeat small{font-size:8px}.saraDiwanControls button{padding:9px 5px;font-size:11px}.saraDiwanEffects{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.saraDiwanEffects label{font-size:10px}.saraDiwanChat{min-height:125px}.saraDiwanChat #saraDiwanMessages{min-height:60px}.saraDiwanGames button{padding:7px 9px}}
 @media(max-width:370px){.saraDiwanSeats{gap:3px}.saraDiwanSeat{min-height:74px}.saraDiwanSeat img,.saraDiwanSeat .saraDiwanAvatar{width:29px;height:29px}}
+/* Stable one-screen Diwan layout and contextual mic settings */
+#saraDiwanOverlay{overflow:hidden!important}
+.saraDiwanModal{height:100dvh!important;max-height:100dvh!important}
+.saraDiwanBody{overflow:hidden!important;grid-template-rows:minmax(0,1fr)!important}
+.saraDiwanMain{overflow:hidden!important}
+.saraDiwanEffects,.saraDiwanMonitorHint{display:none!important}
+.saraDiwanSettings[hidden],.saraDiwanGameStage[hidden]{display:none!important}
+.saraDiwanSettings{position:absolute;z-index:30;right:12px;bottom:76px;width:min(330px,calc(100% - 24px));max-height:65%;overflow:auto;padding:11px;border:1px solid #e0bf7a;border-radius:16px;background:#101d2df5;box-shadow:0 12px 35px #000b}
+.saraDiwanSettingsHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#ffe3ad}
+.saraDiwanSettingsHead button{border:0;border-radius:8px;padding:5px 9px;background:#493344;color:white}
+.saraDiwanSettings .saraDiwanEffects{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));}
+.saraDiwanSeat.saraDiwanSelf{cursor:pointer}
+.saraDiwanSeat.saraDiwanSelf:after{content:'⚙';position:absolute;top:5px;left:7px;color:#9a7137;font-size:13px}
+.saraDiwanGameStage{position:absolute;inset:56px 8px 8px;z-index:20;display:flex;flex-direction:column;min-height:0;background:#101c2b;border:1px solid #d8b66b;border-radius:16px;overflow:hidden}
+.saraDiwanGameHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#182d40;color:#ffe3ad;flex-shrink:0}
+.saraDiwanGameHead button{border:1px solid #d9bb7d;border-radius:10px;background:#e7c783;color:#1b2c3c;padding:7px 10px;font-weight:800}
+#saraDiwanGameContent{flex:1;min-height:0;overflow:auto}
+@media(max-width:650px){.saraDiwanModal{height:100dvh!important}.saraDiwanBody{grid-template-columns:1fr minmax(0,.55fr)!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}.saraDiwanMain{min-height:0!important}.saraDiwanSeats{flex:0 0 auto!important}.saraDiwanChat{min-height:0!important}.saraDiwanChat #saraDiwanMessages{min-height:0!important}.saraDiwanGameStage{inset:48px 5px 5px}}
