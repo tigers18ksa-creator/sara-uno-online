@@ -1,4 +1,5 @@
 // Vector sketches, drawn progressively. Recognition compares the visible drawing, not the answer.
+import {isCorrectGuess} from './draw-guess-match.js';
 const art={
 'مظلة':'12,48 20,32 34,22 50,18 66,22 80,32 88,48 75,43 62,48 50,43 38,48 25,43 12,48;50,18 50,77 54,83 61,83 65,76',
 'بيت':'22,45 22,85 78,85 78,45;12,45 50,12 88,45 12,45;43,85 43,61 57,61 57,85;28,50 38,50 38,62 28,62 28,50;63,50 73,50 73,62 63,62 63,50',
