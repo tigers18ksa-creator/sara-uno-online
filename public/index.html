@@ -1001,7 +1001,10 @@ pointer-events:none!important;
     <label>الصدى <select id="saraDiwanEcho"><option value="0">إيقاف</option><option value="0.15">خفيف</option><option value="0.38">قوي</option></select></label>
     <label>عزل الضوضاء <select id="saraDiwanNoise"><option value="on">تشغيل</option><option value="off">إيقاف</option></select></label>
     <label>مستوى صوت الأعضاء <input id="saraDiwanVolume" type="range" min="0" max="100" value="85"></label>
+    <label class="saraDiwanMonitorToggle"><span>🎧 اسمع صوتي</span><input id="saraDiwanMonitorToggle" type="checkbox"></label>
+    <label>مستوى سماع صوتي <input id="saraDiwanMonitorVolume" type="range" min="0" max="100" value="55"></label>
    </div>
+   <small class="saraDiwanMonitorHint">يفضّل استخدام سماعة رأس لتجنب رجوع صوتك للمايك وحدوث صدى.</small>
    <div class="saraDiwanMusic">
     <strong>🎵 مشاركة أغنية من جهازك</strong>
     <input id="saraDiwanFile" type="file" accept="audio/*">
