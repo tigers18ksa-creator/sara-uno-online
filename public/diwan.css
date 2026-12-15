@@ -52,3 +52,20 @@
 @media(max-width:650px){.saraDiwanGameStage{inset:48px 37% 5px 5px}.saraDiwanModal{height:100dvh!important}.saraDiwanBody{grid-template-columns:1fr minmax(0,.55fr)!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}.saraDiwanMain{min-height:0!important}.saraDiwanSeats{flex:0 0 auto!important}.saraDiwanChat{min-height:0!important}.saraDiwanChat #saraDiwanMessages{min-height:0!important}.saraDiwanGameStage{inset:48px 5px 5px}}
 
 #saraDiwanGameContent{position:relative;flex:1;min-height:0;overflow:hidden}#saraDiwanGameContent #unoOverlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;padding:0!important}#saraDiwanGameContent #unoOverlay .c4Modal{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important}#saraDiwanGameContent #saraPac{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:2!important}
+
+/* Chat is a full-width dock beneath the microphone seats */
+.saraDiwanBody{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(112px,.30fr)!important;gap:8px!important;padding:9px!important}
+.saraDiwanMain{grid-column:1;grid-row:1;min-height:0!important;gap:8px!important}
+.saraDiwanChat{grid-column:1;grid-row:2;min-height:0!important;width:100%;box-sizing:border-box;padding:8px 10px!important;display:grid!important;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:6px!important}
+.saraDiwanChat>strong{font-size:12px!important}
+.saraDiwanChat #saraDiwanMessages{min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:row!important;align-items:flex-end;gap:7px!important;padding:2px 0}
+.saraDiwanMessage{flex:0 0 auto;max-width:min(75%,340px);padding:6px 9px!important}
+.saraDiwanChat form{width:100%;min-height:34px}
+.saraDiwanChat input{padding:7px 10px!important}
+.saraDiwanChat form button{padding:6px 12px!important}
+@media(max-width:650px){
+ .saraDiwanBody{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(112px,.34fr)!important;overflow:hidden!important}
+ .saraDiwanChat{grid-column:1;grid-row:2;min-height:0!important}
+ .saraDiwanMain{grid-column:1;grid-row:1}
+ .saraDiwanSeats{align-content:center!important}
+}
