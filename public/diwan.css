@@ -45,8 +45,10 @@
 .saraDiwanSettings .saraDiwanEffects{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));}
 .saraDiwanSeat.saraDiwanSelf{cursor:pointer}
 .saraDiwanSeat.saraDiwanSelf:after{content:'⚙';position:absolute;top:5px;left:7px;color:#9a7137;font-size:13px}
-.saraDiwanGameStage{position:absolute;inset:56px 8px 8px;z-index:20;display:flex;flex-direction:column;min-height:0;background:#101c2b;border:1px solid #d8b66b;border-radius:16px;overflow:hidden}
+.saraDiwanGameStage{position:absolute;inset:56px 31% 8px 8px;z-index:20;display:flex;flex-direction:column;min-height:0;background:#101c2b;border:1px solid #d8b66b;border-radius:16px;overflow:hidden}
 .saraDiwanGameHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#182d40;color:#ffe3ad;flex-shrink:0}
 .saraDiwanGameHead button{border:1px solid #d9bb7d;border-radius:10px;background:#e7c783;color:#1b2c3c;padding:7px 10px;font-weight:800}
 #saraDiwanGameContent{flex:1;min-height:0;overflow:auto}
-@media(max-width:650px){.saraDiwanModal{height:100dvh!important}.saraDiwanBody{grid-template-columns:1fr minmax(0,.55fr)!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}.saraDiwanMain{min-height:0!important}.saraDiwanSeats{flex:0 0 auto!important}.saraDiwanChat{min-height:0!important}.saraDiwanChat #saraDiwanMessages{min-height:0!important}.saraDiwanGameStage{inset:48px 5px 5px}}
+@media(max-width:650px){.saraDiwanGameStage{inset:48px 37% 5px 5px}.saraDiwanModal{height:100dvh!important}.saraDiwanBody{grid-template-columns:1fr minmax(0,.55fr)!important;grid-template-rows:minmax(0,1fr)!important;overflow:hidden!important}.saraDiwanMain{min-height:0!important}.saraDiwanSeats{flex:0 0 auto!important}.saraDiwanChat{min-height:0!important}.saraDiwanChat #saraDiwanMessages{min-height:0!important}.saraDiwanGameStage{inset:48px 5px 5px}}
+
+#saraDiwanGameContent{position:relative;flex:1;min-height:0;overflow:hidden}#saraDiwanGameContent #unoOverlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;padding:0!important}#saraDiwanGameContent #unoOverlay .c4Modal{width:100%!important;height:100%!important;max-height:none!important;border-radius:0!important}#saraDiwanGameContent #saraPac{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:2!important}
