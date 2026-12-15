@@ -1,6 +1,27 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),socket=window.saraBroadcastSocket||window.saraMainSocket||(typeof window.io==='function'?window.io():null);
-if(!socket||!$('saraDiwanOverlay'))return;
+if(!socket||!$('saraDiwanOverlay')){
+ const status=$('saraDiwanStatus');
+ if(status)status.textContent=!socket?'جارٍ انتظار اتصال المجلس لتهيئة الديوان...':'جارٍ تحميل واجهة الديوان...';
+ console.error('Diwan initialization deferred',{socketAvailable:!!socket,overlayAvailable:!!$('saraDiwanOverlay')});
+ if(!window.__saraDiwanInitRetry){
+  window.__saraDiwanInitRetry=true;
+  let attempts=0;
+  const retry=()=>{
+   const readySocket=window.saraBroadcastSocket||window.saraMainSocket||(typeof window.io==='function'?window.io():null);
+   if(readySocket&&$('saraDiwanOverlay')){
+    const script=document.createElement('script');
+    script.src='/diwan.js?v=17&retry=1';
+    script.onload=()=>{window.__saraDiwanInitRetry=false};
+    script.onerror=()=>{window.__saraDiwanInitRetry=false;if(status)status.textContent='تعذر تحميل نظام الديوان؛ حدّث الصفحة وحاول مجددًا'};
+    document.body.append(script);
+   }else if(++attempts<40){window.setTimeout(retry,250)}
+   else{window.__saraDiwanInitRetry=false;if(status)status.textContent='تعذر تهيئة اتصال الديوان؛ أعد تحميل الصفحة بعد التأكد من دخول المجلس'}
+  };
+  window.setTimeout(retry,250);
+ }
+ return;
+}
 const overlay=$('saraDiwanOverlay'),modal=overlay.querySelector('.saraDiwanModal'),seats=$('saraDiwanSeats'),status=$('saraDiwanStatus'),count=$('saraDiwanCount');
 const pcs=new Map(),audios=new Map(),channels=new Map();let monitorAudio=null;let joined=false,pendingJoin=false,selfId=null,localStream=null,rawStream=null,audioCtx=null,mediaDest=null,echoNodes=null,micOn=false,micMuted=false,members=[],musicOwner=null,volume=.85,incoming=null,musicUrl=null;
 const rtc={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
