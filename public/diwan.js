@@ -11,7 +11,7 @@ if(!socket||!$('saraDiwanOverlay')){
    const readySocket=window.saraBroadcastSocket||window.saraMainSocket||(typeof window.io==='function'?window.io():null);
    if(readySocket&&$('saraDiwanOverlay')){
     const script=document.createElement('script');
-    script.src='/diwan.js?v=21&retry=1';
+    script.src='/diwan.js?v=22&retry=1';
     script.onload=()=>{window.__saraDiwanInitRetry=false};
     script.onerror=()=>{window.__saraDiwanInitRetry=false;if(status)status.textContent='تعذر تحميل نظام الديوان؛ حدّث الصفحة وحاول مجددًا'};
     document.body.append(script);
@@ -74,17 +74,21 @@ $('saraDiwanViewersButton')?.addEventListener('click',()=>{const p=$('saraDiwanV
 window.saraDiwanSendChat=()=>{const input=$('saraDiwanChatInput');const v=input?.value.trim();if(!v)return false;if(joined){socket.emit('diwanChat',v,ack=>{if(ack?.ok){if(input.value.trim()===v)input.value=''}else setStatus(ack?.error||'تعذر إرسال الرسالة؛ حاول مجددًا')})}else{setStatus('جارٍ دخول الديوان؛ انتظر تأكيد الدخول ثم أرسل رسالتك')}return false};$('saraDiwanChatForm')?.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();window.saraDiwanSendChat()});
 let activeGame=null,gamePlaceholder=null,gameOriginalParent=null,activeGameOverlay=null;
 function markGameButton(){const b=$('saraDiwanGamesQuick');if(b){b.classList.toggle('saraDiwanGameActive',!!activeGame);b.setAttribute('aria-label',activeGame?'العودة إلى اللعبة المفتوحة':'الألعاب')}}
-function finishActiveGame(){if(!activeGame)return;const ended=activeGame;const ov=activeGameOverlay||(ended==='gamesUNO'?$('unoOverlay'):ended==='gamesC4'?$ ('c4Overlay'):ended==='gamesXO'?$ ('xoOverlay'):null);if(ov){ov.hidden=true;ov.style.cssText='';if(gamePlaceholder?.parentNode)gamePlaceholder.parentNode.insertBefore(ov,gamePlaceholder)}if(ended==='gamesUNO'){const frame=$('unoFrame');if(frame)frame.src='about:blank';const menu=$('gamesMenu');if(menu)menu.hidden=true}gamePlaceholder?.remove();gamePlaceholder=null;gameOriginalParent=null;activeGameOverlay=null;activeGame=null;$('saraDiwanGameContent').replaceChildren();$('saraDiwanGameStage').hidden=true;const menu=$('saraDiwanGamesQuickMenu');if(menu)menu.hidden=true;markGameButton()}
+function finishActiveGame(){
+ if(!activeGame)return;
+ const ended=activeGame;
+ const ov=activeGameOverlay||(ended==='gamesUNO'?$('unoOverlay'):ended==='gamesC4'?$('c4Overlay'):ended==='gamesXO'?$('xoOverlay'):null);
+ if(ov){ov.hidden=true;ov.style.cssText='';if(gamePlaceholder?.parentNode)gamePlaceholder.parentNode.insertBefore(ov,gamePlaceholder)}
+ if(ended==='gamesUNO'){const frame=$('unoFrame');if(frame)frame.src='about:blank';const menu=$('gamesMenu');if(menu)menu.hidden=true}
+ if(ended==='saraPacCard'){const pac=$('saraPac');if(pac&&gamePlaceholder?.parentNode)gamePlaceholder.parentNode.insertBefore(pac,gamePlaceholder);if(pac)pac.style.cssText=''}
+ gamePlaceholder?.remove();gamePlaceholder=null;gameOriginalParent=null;activeGameOverlay=null;activeGame=null;
+ $('saraDiwanGameContent').replaceChildren();$('saraDiwanGameStage').hidden=true;
+ const menu=$('saraDiwanGamesQuickMenu');if(menu)menu.hidden=true;markGameButton()
+}
 function showActiveGame(){if(!activeGame)return;const menu=$('saraDiwanGamesQuickMenu');if(menu)menu.hidden=true;$('saraDiwanGameStage').hidden=false;markGameButton()}
 function hideGameView(){if(activeGame){$('saraDiwanGameStage').hidden=true;const menu=$('saraDiwanGamesQuickMenu');if(menu)menu.hidden=true;markGameButton()}}
 function moveOverlayIntoStage(overlay){if(!overlay)return false;gamePlaceholder=document.createComment('diwan game overlay location');gameOriginalParent=overlay.parentNode;gameOriginalParent.insertBefore(gamePlaceholder,overlay);$('saraDiwanGameContent').append(overlay);overlay.hidden=false;overlay.style.cssText='position:absolute!important;inset:0!important;display:flex!important;width:100%!important;height:100%!important;max-height:none!important;z-index:3!important;background:#080d1c!important;align-items:stretch!important;justify-content:stretch!important;padding:0!important';return true}
-function restoreGame(){
- const content=$('saraDiwanGameContent');
- if(activeGame==='gamesUNO'){const ov=$('unoOverlay');if(ov){ov.hidden=true;ov.style.cssText=''}const frame=$('unoFrame');if(frame)frame.src='about:blank';const menu=$('gamesMenu');if(menu)menu.hidden=true;if(ov&&gamePlaceholder?.parentNode)gamePlaceholder.parentNode.insertBefore(ov,gamePlaceholder);gamePlaceholder?.remove()}
- else if(activeGame==='saraPacCard'){const pac=$('saraPac');if(pac&&gamePlaceholder?.parentNode)gamePlaceholder.parentNode.insertBefore(pac,gamePlaceholder);gamePlaceholder?.remove()}
- else if(activeGame==='gamesXO'||activeGame==='gamesC4'){const ov=activeGameOverlay;if(ov){ov.hidden=true;ov.style.cssText='';if(gamePlaceholder?.parentNode)gamePlaceholder.parentNode.insertBefore(ov,gamePlaceholder)}gamePlaceholder?.remove()}
- content.replaceChildren();$('saraDiwanGameStage').hidden=true;activeGame=null;activeGameOverlay=null;gamePlaceholder=null;gameOriginalParent=null;markGameButton()
-}
+function restoreGame(){finishActiveGame()}
 function openDiwanGame(id){
  if(activeGame&&activeGame===id){showActiveGame();return}
  restoreGame();const quick=$('saraDiwanGamesQuickMenu');if(quick)quick.hidden=true;
@@ -112,6 +116,8 @@ function openDiwanGame(id){
  const frame=document.createElement('iframe');frame.src=gameUrl;frame.title=titles[id]||'اللعبة';frame.allow='autoplay; fullscreen';frame.style.cssText='width:100%;height:100%;border:0;display:block;background:#101827';content.append(frame);activeGame=id;markGameButton()
 }
 document.querySelectorAll('#saraDiwanGamesQuickMenu [data-diwan-game]').forEach(b=>b.addEventListener('click',()=>openDiwanGame(b.dataset.diwanGame)));
+$('saraDiwanGameClose')?.addEventListener('click',finishActiveGame);
+for(const closeId of ['unoClose','c4Close','xoClose'])$(closeId)?.addEventListener('click',()=>{const game=closeId==='unoClose'?'gamesUNO':closeId==='c4Close'?'gamesC4':'gamesXO';if(activeGame===game)finishActiveGame()},true);
 for(const closeId of ['unoClose','c4Close','xoClose'])$(closeId)?.addEventListener('click',()=>{const game=closeId==='unoClose'?'gamesUNO':closeId==='c4Close'?'gamesC4':'gamesXO';if(activeGame===game)finishActiveGame()},true);
 $('saraDiwanGameBack').addEventListener('click',hideGameView);markGameButton();
 $('saraDiwanFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(!joined||!members.some(m=>m.id===selfId))return setStatus('ادخل الديوان أولاً');if(file.size>15*1024*1024){setStatus('الحد الأقصى للملف 15 ميجابايت');e.target.value='';return}if(!file.type.startsWith('audio/'))return setStatus('اختر ملفًا صوتيًا');socket.emit('diwanMusicLock');setStatus('جارٍ تجهيز الأغنية...');$('saraDiwanMusicStatus').textContent='انتظار تأكيد تشغيل الأغنية';window.__diwanPendingFile=file});
