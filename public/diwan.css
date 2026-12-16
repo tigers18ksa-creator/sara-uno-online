@@ -353,3 +353,9 @@
 #saraDiwanAccessButton[hidden],#saraDiwanLockExternal[hidden]{display:none!important}
 #saraDiwanLockExternal{position:fixed!important;right:140px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:2147483005!important;min-height:46px!important;font-size:13px!important}
 @media(max-width:650px){#saraDiwanLockExternal{right:126px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;min-height:44px!important;padding:8px 10px!important;font-size:11px!important}}
+
+
+/* Diwan privacy indicator on the lobby card and compact single lock control. */
+#saraDiwanAccessButton{width:38px!important;min-width:38px!important;height:36px!important;min-height:36px!important;padding:0!important;border-radius:11px!important;font-size:20px!important;line-height:1!important;background:#34475a!important;color:#f5d99a!important;border:1px solid #b99a61!important;box-shadow:0 2px 0 #172535,0 3px 6px #0005!important}
+#saraDiwanAccessButton[aria-pressed="true"]{background:#783b43!important;color:#fff!important;border-color:#d18b8b!important}
+.saraDiwanLockedBadge{position:absolute!important;top:9px!important;left:10px!important;z-index:3!important;display:inline-flex!important;align-items:center!important;gap:5px!important;padding:5px 9px!important;border:1px solid #e5b6b6!important;border-radius:999px!important;background:#542a32!important;color:#ffe6e6!important;font-size:11px!important;font-weight:800!important;box-shadow:0 2px 8px #0007!important;pointer-events:none!important}
