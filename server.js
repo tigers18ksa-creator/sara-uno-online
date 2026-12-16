@@ -319,7 +319,10 @@ function saraAnnouncementAttach(socket,ownerCheck){
 }
 io.on('connection',s=>saraAnnouncementAttach(s,()=>{const u=users.get(s.data.token);return !!(u&&u.sid===s.id&&u.primary)}));
 io.of('/guest').on('connection',s=>saraAnnouncementAttach(s,()=>false));
-const saraDiwanMembers=new Map();let saraDiwanMusicOwner=null,saraDiwanLocked=false;
+const saraDiwanMembers=new Map();let saraDiwanMusicOwner=null,saraDiwanLocked=false,saraDiwanGateSaving=Promise.resolve();
+const DIWAN_GATE_SENDER='__sara_internal_diwan_gate__',DIWAN_GATE_RECIPIENT='__sara_internal_diwan_gate_state__';
+async function loadPersistentDiwanGate(){try{const rows=await store('private',{sender:DIWAN_GATE_SENDER,other:DIWAN_GATE_RECIPIENT});const valid=(Array.isArray(rows)?rows:[]).filter(x=>x.from===DIWAN_GATE_SENDER&&x.to===DIWAN_GATE_RECIPIENT&&(x.text==='closed'||x.text==='open')).sort((a,b)=>Number(b.time)-Number(a.time));saraDiwanLocked=valid.length?valid[0].text==='closed':false;console.log('Persistent Diwan gate loaded:',saraDiwanLocked?'closed':'open')}catch(e){saraDiwanLocked=false;console.error('Persistent Diwan gate unavailable:',e.message)}}
+function savePersistentDiwanGate(closed){const task=saraDiwanGateSaving.then(()=>store('add',{message:{id:'diwan-gate-'+uid(),from:DIWAN_GATE_SENDER,name:'Diwan Gate',to:DIWAN_GATE_RECIPIENT,text:closed?'closed':'open',image:'',video:'',color:'#000000',time:Date.now()}}));saraDiwanGateSaving=task.catch(()=>{});return task}
 function saraDiwanSnapshot(){return [...saraDiwanMembers.entries()].map(([sid,m])=>({id:sid,userId:m.userId,name:m.name,avatar:m.avatar||'',mic:!!m.mic,muted:!!m.muted}))}
 function saraDiwanBroadcast(){io.to('sara-diwan').emit('diwanState',{members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner})}
 function saraDiwanRemove(socket){const m=saraDiwanMembers.get(socket.id);if(!m)return;saraDiwanMembers.delete(socket.id);socket.leave('sara-diwan');if(saraDiwanMusicOwner===socket.id){saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})}saraDiwanBroadcast()}
@@ -340,7 +343,7 @@ function saraDiwanAttach(socket){
   socket.emit('diwanJoined',{self:socket.id,members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner});
   saraDiwanBroadcast();
  });
- socket.on('diwanAccessToggle',()=>{const u=users.get(socket.data.token);if(!u||!u.owner)return socket.emit('diwanError','قفل دخول الديوان متاح لمالك الديوان فقط');saraDiwanLocked=!saraDiwanLocked;io.emit('diwanAccessState',{locked:saraDiwanLocked});});
+ socket.on('diwanAccessToggle',async()=>{const u=users.get(socket.data.token);if(!u||!u.owner)return socket.emit('diwanError','فتح وإغلاق الديوان متاح لمالكه فقط');const next=!saraDiwanLocked;try{await savePersistentDiwanGate(next);saraDiwanLocked=next;io.emit('diwanAccessState',{locked:saraDiwanLocked});}catch(e){console.error('Diwan gate save:',e.message);socket.emit('diwanError','تعذر حفظ حالة الديوان؛ حاول مرة أخرى')}});
  socket.on('diwanLeave',()=>saraDiwanRemove(socket));
  socket.on('diwanSignal',({to,data}={})=>{
   if(!saraDiwanMembers.has(socket.id)||typeof to!=='string'||!saraDiwanMembers.has(to)||!data||typeof data!=='object')return;
@@ -374,4 +377,4 @@ function saraDiwanAttach(socket){
 io.on('connection',saraDiwanAttach);
 
 
-installHockey(io);installMonopoly(io);installMafia(io,gameGate);installSnakes(io);installSnakesPro(io,gameGate);installSalon(io);installBaloot(io,gameGate);const identifyCouncilGame=credentials=>{const token=credentials?.token,proof=credentials?.proof,secret=process.env.SARA_ROOM_PASSWORD;if(!secret||typeof token!=='string'||!/^[a-f0-9]{24}$/.test(token)||typeof proof!=='string'||!/^[a-f0-9]{64}$/.test(proof)||banned.has(token))return null;const expected=createHmac('sha256',secret).update('sara-session:'+token).digest('hex');if(!timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(proof,'hex')))return null;const u=users.get(token);if(!u||!u.name||(roomClosed&&!u.owner))return null;return {id:token,name:u.name}};installDrawGuess(io,gameGate,identifyCouncilGame);installBomb(io,gameGate,identifyCouncilGame);installBumper(io,gameGate,identifyCouncilGame);setupPremiumGames(io,gameGate);Promise.all([loadPersistentGamesGate(),loadSharedWallpaper(),loadRoomGate()]).then(()=>http.listen(process.env.PORT||3000,'0.0.0.0'));
+installHockey(io);installMonopoly(io);installMafia(io,gameGate);installSnakes(io);installSnakesPro(io,gameGate);installSalon(io);installBaloot(io,gameGate);const identifyCouncilGame=credentials=>{const token=credentials?.token,proof=credentials?.proof,secret=process.env.SARA_ROOM_PASSWORD;if(!secret||typeof token!=='string'||!/^[a-f0-9]{24}$/.test(token)||typeof proof!=='string'||!/^[a-f0-9]{64}$/.test(proof)||banned.has(token))return null;const expected=createHmac('sha256',secret).update('sara-session:'+token).digest('hex');if(!timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(proof,'hex')))return null;const u=users.get(token);if(!u||!u.name||(roomClosed&&!u.owner))return null;return {id:token,name:u.name}};installDrawGuess(io,gameGate,identifyCouncilGame);installBomb(io,gameGate,identifyCouncilGame);installBumper(io,gameGate,identifyCouncilGame);setupPremiumGames(io,gameGate);Promise.all([loadPersistentGamesGate(),loadSharedWallpaper(),loadRoomGate(),loadPersistentDiwanGate()]).then(()=>http.listen(process.env.PORT||3000,'0.0.0.0'));
