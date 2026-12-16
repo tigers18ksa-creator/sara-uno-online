@@ -325,8 +325,7 @@ function saraDiwanBroadcast(){io.to('sara-diwan').emit('diwanState',{members:sar
 function saraDiwanRemove(socket){const m=saraDiwanMembers.get(socket.id);if(!m)return;saraDiwanMembers.delete(socket.id);socket.leave('sara-diwan');if(saraDiwanMusicOwner===socket.id){saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})}saraDiwanBroadcast()}
 function saraDiwanAttach(socket){
  socket.on('diwanJoin',()=>{
-  const u=users.get(socket.data.token);
-  if(!u||u.sid!==socket.id)return socket.emit('diwanError','سجّل دخولك للمجلس أولاً');
+  const u=users.get(socket.data.token);if(!u||socket.data.token!==u.id)return socket.emit('diwanError','سجّل دخولك للمجلس أولاً');/* A valid authenticated socket may race with a reconnect or parallel enter event. Bind this authenticated socket before admitting it. */if(u.sid!==socket.id)u.sid=socket.id;
   const existing=[...saraDiwanMembers.entries()].find(([,m])=>m.userId===u.id);
   if(existing&&existing[0]!==socket.id){saraDiwanMembers.delete(existing[0]);io.to(existing[0]).emit('diwanKicked','تم نقل اتصالك إلى الجهاز الحالي')}
   if(!saraDiwanMembers.has(socket.id)&&saraDiwanMembers.size>=10)return socket.emit('diwanError','اكتملت مقاعد الديوان العشرة');
