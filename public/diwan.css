@@ -195,3 +195,10 @@
  .saraDiwanSeats{height:auto!important;grid-template-rows:repeat(2,auto)!important;gap:4px!important}
  .saraDiwanSeat{width:min(100%,clamp(44px,15vw,70px))!important;max-width:70px!important}
 }
+
+/* Sender avatars in Diwan chat */
+.saraDiwanMessage{display:flex;align-items:center;gap:6px;min-width:0}
+.saraDiwanMessageAvatar{width:25px;height:25px;flex:0 0 25px;border-radius:50%;object-fit:cover;border:1px solid #b99b64;vertical-align:middle}
+.saraDiwanMessageEmoji{display:inline-flex;align-items:center;justify-content:center;background:#d8c8ae;font-size:17px}
+.saraDiwanMessage b{flex:0 0 auto;margin-left:0}
+.saraDiwanMessage>span:not(.saraDiwanMessageEmoji){min-width:0}
