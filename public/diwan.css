@@ -236,3 +236,82 @@
 .saraDiwanChat form button{background:linear-gradient(155deg,#e9f5ff,#8bb9d9 40%,#426b8a)!important;border-color:#d1edff!important;color:#081a28!important;box-shadow:0 4px 0 #203c51,0 6px 12px #0008,inset 0 1px 2px #fff9!important}
 @media(max-width:650px){.saraDiwanToolbar{align-items:center!important;gap:4px!important;padding:6px 5px!important}.saraDiwanBrand{gap:4px!important;min-width:fit-content!important}.saraDiwanBrand b{font-size:11px!important}.saraDiwanBrand small{display:none!important}.saraDiwanToolbarActions{gap:4px!important;flex-wrap:wrap!important;justify-content:flex-end!important}.saraDiwanToolbarActions button{font-size:9px!important;padding:6px 6px!important;min-height:29px!important;border-radius:9px!important}.saraDiwanViewersPanel:not([hidden]){margin:0 6px 4px!important;max-height:120px!important;overflow:auto!important}}
 @media(max-width:370px){.saraDiwanToolbar{align-items:flex-start!important}.saraDiwanToolbarActions{max-width:76%!important}.saraDiwanToolbarActions button{font-size:8px!important;padding:5px 4px!important}}
+
+
+/* Calm modern controls: readable labels, restrained depth, no glossy highlights. */
+.saraDiwanModal button:not(.saraDiwanSeat){
+  font-family:inherit!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  line-height:1.35!important;
+  letter-spacing:0!important;
+  text-shadow:none!important;
+  filter:none!important;
+  transition:background-color .15s ease,transform .15s ease,box-shadow .15s ease!important;
+  border:1px solid #8d9aaa!important;
+  border-radius:11px!important;
+  background:#34475a!important;
+  color:#f5f7fa!important;
+  box-shadow:0 2px 0 #172535,0 3px 6px #0005!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.saraDiwanToolbarActions button,
+.saraDiwanGamesQuickMenu button,
+.saraDiwanQuickActions button,
+.saraDiwanSettingsHead button,
+.saraDiwanGameHead button,
+.saraDiwanMusic button,
+.saraDiwanControls button,
+.saraDiwanChat form button,
+.saraDiwanBgButton{
+  background:#34475a!important;
+  color:#fff!important;
+  border-color:#718397!important;
+}
+.saraDiwanToolbarActions #saraDiwanViewersButton{
+  background:#315c78!important;
+  border-color:#6f9dbb!important;
+  color:#fff!important;
+}
+.saraDiwanToolbarActions #saraDiwanExitButton{
+  background:#783b43!important;
+  border-color:#b87980!important;
+  color:#fff!important;
+}
+.saraDiwanChat form button{
+  background:#315c78!important;
+  border-color:#719bb7!important;
+  color:#fff!important;
+}
+.saraDiwanModal button:not(.saraDiwanSeat):active{
+  transform:translateY(1px)!important;
+  box-shadow:0 1px 0 #172535,0 2px 3px #0004!important;
+}
+.saraDiwanModal button:not(.saraDiwanSeat):focus-visible{
+  outline:2px solid #e5c987!important;
+  outline-offset:2px!important;
+}
+.saraDiwanToolbarActions button{
+  min-height:36px!important;
+  padding:8px 11px!important;
+  font-size:13px!important;
+}
+.saraDiwanToolbarActions #saraDiwanBgButton{
+  font-size:13px!important;
+}
+.saraDiwanSeat{
+  box-shadow:0 2px 0 #172535,0 4px 8px #0005,inset 0 1px #ffffff20!important;
+}
+.saraDiwanSeat.speaking{
+  box-shadow:0 0 0 2px #50d69a,0 3px 8px #0005!important;
+  animation:none!important;
+}
+.saraDiwanLiveDot{box-shadow:none!important}
+@media(max-width:650px){
+ .saraDiwanToolbarActions{gap:5px!important}
+ .saraDiwanToolbarActions button{font-size:11px!important;padding:7px 7px!important;min-height:34px!important}
+ .saraDiwanToolbarActions #saraDiwanBgButton{font-size:11px!important}
+}
+@media(max-width:370px){
+ .saraDiwanToolbarActions button{font-size:10px!important;padding:6px 5px!important}
+}
