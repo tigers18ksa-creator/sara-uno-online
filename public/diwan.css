@@ -202,3 +202,18 @@
 .saraDiwanMessageEmoji{display:inline-flex;align-items:center;justify-content:center;background:#d8c8ae;font-size:17px}
 .saraDiwanMessage b{flex:0 0 auto;margin-left:0}
 .saraDiwanMessage>span:not(.saraDiwanMessageEmoji){min-width:0}
+
+/* Cross-device fixed viewport: account for mobile browser chrome, notches and home indicators. */
+#saraDiwanOverlay{height:var(--sara-diwan-viewport-height,100dvh)!important;min-height:var(--sara-diwan-viewport-height,100dvh)!important;max-height:var(--sara-diwan-viewport-height,100dvh)!important;inset:0!important;overflow:hidden!important;overscroll-behavior:none!important}
+.saraDiwanModal{height:var(--sara-diwan-viewport-height,100dvh)!important;min-height:0!important;max-height:var(--sara-diwan-viewport-height,100dvh)!important;box-sizing:border-box!important;overflow:hidden!important}
+.saraDiwanBody{min-height:0!important;min-width:0!important;overflow:hidden!important;overscroll-behavior:contain!important}
+.saraDiwanMain,.saraDiwanChat,.saraDiwanSeats{min-width:0!important;min-height:0!important}
+.saraDiwanChat #saraDiwanMessages{overscroll-behavior:contain!important;touch-action:pan-y!important}
+.saraDiwanChat form{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+@supports not (height:100dvh){#saraDiwanOverlay,.saraDiwanModal{height:var(--sara-diwan-viewport-height,100vh)!important;max-height:var(--sara-diwan-viewport-height,100vh)!important}}
+@media(max-width:650px){
+ #saraDiwanOverlay{width:100vw!important;padding:0!important}
+ .saraDiwanModal{width:100vw!important;border-radius:0!important}
+ .saraDiwanToolbar{padding-left:max(7px,env(safe-area-inset-left))!important;padding-right:max(7px,env(safe-area-inset-right))!important}
+ .saraDiwanBody{padding-left:max(6px,env(safe-area-inset-left))!important;padding-right:max(6px,env(safe-area-inset-right))!important;padding-bottom:max(5px,env(safe-area-inset-bottom))!important}
+}
