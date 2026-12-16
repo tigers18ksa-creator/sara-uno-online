@@ -338,3 +338,7 @@
 .saraDiwanGamesQuickMenu[hidden]{display:none!important}
 .saraDiwanGamesQuickMenu button{min-height:42px!important;text-align:center!important;font-size:12px!important;white-space:normal!important}
 @media(max-width:650px){#saraDiwanCard.saraGameCard{min-height:88px!important;padding:8px!important}#saraDiwanCard .saraGamePic{width:62px!important;min-width:62px!important;height:62px!important}#saraDiwanCard .saraGameWords strong{font-size:17px!important}.saraDiwanSeats{gap:5px!important}.saraDiwanSeat{border-radius:12px!important}}
+
+/* Persistent active game shortcut: calm gold indicator while a game is open. */
+#saraDiwanGamesQuick.saraDiwanGameActive{background:linear-gradient(145deg,#f7dfaa,#d5ad65)!important;border-color:#fff0c4!important;box-shadow:0 0 0 2px #d9b87855,0 0 12px #d9b87866!important;position:relative}
+#saraDiwanGamesQuick.saraDiwanGameActive:after{content:'';display:inline-block;width:7px;height:7px;margin-inline-start:6px;border-radius:50%;background:#3d9b72;box-shadow:0 0 7px #62d5a0;vertical-align:middle}
