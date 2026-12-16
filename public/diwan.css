@@ -342,3 +342,8 @@
 /* Persistent active game shortcut: calm gold indicator while a game is open. */
 #saraDiwanGamesQuick.saraDiwanGameActive{background:linear-gradient(145deg,#f7dfaa,#d5ad65)!important;border-color:#fff0c4!important;box-shadow:0 0 0 2px #d9b87855,0 0 12px #d9b87866!important;position:relative}
 #saraDiwanGamesQuick.saraDiwanGameActive:after{content:'';display:inline-block;width:7px;height:7px;margin-inline-start:6px;border-radius:50%;background:#3d9b72;box-shadow:0 0 7px #62d5a0;vertical-align:middle}
+
+/* Keep built-in Diwan table games contained inside the game stage. */
+#saraDiwanGameContent>#c4Overlay,#saraDiwanGameContent>#xoOverlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;z-index:4!important;overflow:hidden!important}
+#saraDiwanGameContent>#c4Overlay .c4Modal,#saraDiwanGameContent>#xoOverlay .c4Modal{width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;margin:0!important;border-radius:0!important;overflow:auto!important}
+#saraDiwanGameContent>iframe{width:100%!important;height:100%!important;min-height:0!important;display:block!important;border:0!important}
