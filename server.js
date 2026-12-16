@@ -320,7 +320,7 @@ function saraAnnouncementAttach(socket,ownerCheck){
 io.on('connection',s=>saraAnnouncementAttach(s,()=>{const u=users.get(s.data.token);return !!(u&&u.sid===s.id&&u.primary)}));
 io.of('/guest').on('connection',s=>saraAnnouncementAttach(s,()=>false));
 const saraDiwanMembers=new Map();let saraDiwanMusicOwner=null;
-function saraDiwanSnapshot(){return [...saraDiwanMembers.entries()].map(([sid,m])=>({id:sid,userId:m.userId,name:m.name,avatar:m.avatar||'',mic:!!m.mic}))}
+function saraDiwanSnapshot(){return [...saraDiwanMembers.entries()].map(([sid,m])=>({id:sid,userId:m.userId,name:m.name,avatar:m.avatar||'',mic:!!m.mic,muted:!!m.muted}))}
 function saraDiwanBroadcast(){io.to('sara-diwan').emit('diwanState',{members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner})}
 function saraDiwanRemove(socket){const m=saraDiwanMembers.get(socket.id);if(!m)return;saraDiwanMembers.delete(socket.id);socket.leave('sara-diwan');if(saraDiwanMusicOwner===socket.id){saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})}saraDiwanBroadcast()}
 function saraDiwanAttach(socket){
@@ -330,7 +330,7 @@ function saraDiwanAttach(socket){
   const existing=[...saraDiwanMembers.entries()].find(([,m])=>m.userId===u.id);
   if(existing&&existing[0]!==socket.id){saraDiwanMembers.delete(existing[0]);io.to(existing[0]).emit('diwanKicked','تم نقل اتصالك إلى الجهاز الحالي')}
   if(!saraDiwanMembers.has(socket.id)&&saraDiwanMembers.size>=10)return socket.emit('diwanError','اكتملت مقاعد الديوان العشرة');
-  saraDiwanMembers.set(socket.id,{userId:u.id,name:u.name,avatar:u.avatar||'',mic:false});
+  saraDiwanMembers.set(socket.id,{userId:u.id,name:u.name,avatar:u.avatar||'',mic:false,muted:false});
   socket.join('sara-diwan');
   socket.emit('diwanJoined',{self:socket.id,members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner});
   saraDiwanBroadcast();
@@ -343,7 +343,7 @@ function saraDiwanAttach(socket){
   io.to(to).emit('diwanSignal',{from:socket.id,data});
  });
  socket.on('diwanMicState',mic=>{
-  const m=saraDiwanMembers.get(socket.id);if(!m)return;m.mic=!!mic;saraDiwanBroadcast()
+  const m=saraDiwanMembers.get(socket.id);if(!m)return;if(mic&&typeof mic==='object'){m.mic=mic.mic!==false;m.muted=!!mic.muted}else{m.mic=!!mic;m.muted=false}if(!m.mic)m.muted=false;saraDiwanBroadcast()
  });
  socket.on('diwanChat',(raw,ack)=>{
   const done=typeof ack==='function'?ack:()=>{};
