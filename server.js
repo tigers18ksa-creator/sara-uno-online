@@ -319,7 +319,7 @@ function saraAnnouncementAttach(socket,ownerCheck){
 }
 io.on('connection',s=>saraAnnouncementAttach(s,()=>{const u=users.get(s.data.token);return !!(u&&u.sid===s.id&&u.primary)}));
 io.of('/guest').on('connection',s=>saraAnnouncementAttach(s,()=>false));
-const saraDiwanMembers=new Map();let saraDiwanMusicOwner=null;
+const saraDiwanMembers=new Map();let saraDiwanMusicOwner=null,saraDiwanLocked=false;
 function saraDiwanSnapshot(){return [...saraDiwanMembers.entries()].map(([sid,m])=>({id:sid,userId:m.userId,name:m.name,avatar:m.avatar||'',mic:!!m.mic,muted:!!m.muted}))}
 function saraDiwanBroadcast(){io.to('sara-diwan').emit('diwanState',{members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner})}
 function saraDiwanRemove(socket){const m=saraDiwanMembers.get(socket.id);if(!m)return;saraDiwanMembers.delete(socket.id);socket.leave('sara-diwan');if(saraDiwanMusicOwner===socket.id){saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})}saraDiwanBroadcast()}
@@ -330,8 +330,9 @@ function saraDiwanAttach(socket){
   const expected=createHmac('sha256',roomSecret).update('sara-session:'+token).digest('hex');
   if(!timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(proof,'hex')))return socket.emit('diwanError','جلسة المجلس غير صالحة؛ أعد تسجيل الدخول');
   const u=users.get(token);if(!u)return socket.emit('diwanError','سجّل دخولك للمجلس أولاً');
-  socket.data.token=token;
+  socket.data.token=token;socket.emit('diwanAccessRole',{owner:!!u.owner});socket.emit('diwanAccessState',{locked:saraDiwanLocked});
   const existing=[...saraDiwanMembers.entries()].find(([,m])=>m.userId===u.id);
+  if(saraDiwanLocked&&!existing&&!u.owner)return socket.emit('diwanError','الديوان مغلق حاليًا — الدخول للموجودين فقط');
   if(existing&&existing[0]!==socket.id){saraDiwanMembers.delete(existing[0]);io.to(existing[0]).emit('diwanKicked','تم نقل اتصالك إلى الجهاز الحالي')}
   if(!saraDiwanMembers.has(socket.id)&&saraDiwanMembers.size>=10)return socket.emit('diwanError','اكتملت مقاعد الديوان العشرة');
   saraDiwanMembers.set(socket.id,{userId:u.id,name:u.name,avatar:u.avatar||'',mic:false,muted:false});
@@ -339,6 +340,7 @@ function saraDiwanAttach(socket){
   socket.emit('diwanJoined',{self:socket.id,members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner});
   saraDiwanBroadcast();
  });
+ socket.on('diwanAccessToggle',()=>{const u=users.get(socket.data.token);if(!u||!u.owner)return socket.emit('diwanError','قفل دخول الديوان متاح لمالك الديوان فقط');saraDiwanLocked=!saraDiwanLocked;io.emit('diwanAccessState',{locked:saraDiwanLocked});});
  socket.on('diwanLeave',()=>saraDiwanRemove(socket));
  socket.on('diwanSignal',({to,data}={})=>{
   if(!saraDiwanMembers.has(socket.id)||typeof to!=='string'||!saraDiwanMembers.has(to)||!data||typeof data!=='object')return;
