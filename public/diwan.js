@@ -11,7 +11,7 @@ if(!socket||!$('saraDiwanOverlay')){
    const readySocket=window.saraBroadcastSocket||window.saraMainSocket||(typeof window.io==='function'?window.io():null);
    if(readySocket&&$('saraDiwanOverlay')){
     const script=document.createElement('script');
-    script.src='/diwan.js?v=17&retry=1';
+    script.src='/diwan.js?v=19&retry=1';
     script.onload=()=>{window.__saraDiwanInitRetry=false};
     script.onerror=()=>{window.__saraDiwanInitRetry=false;if(status)status.textContent='تعذر تحميل نظام الديوان؛ حدّث الصفحة وحاول مجددًا'};
     document.body.append(script);
