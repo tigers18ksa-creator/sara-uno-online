@@ -181,3 +181,17 @@
  .saraDiwanSeats{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:3px!important}
  .saraDiwanSeat{width:min(100%,clamp(45px,16vw,78px))!important}
 }
+
+
+/* Keep all ten microphones in a compact two-row block directly under the shortcut bar. */
+.saraDiwanBody{grid-template-rows:auto minmax(0,1fr)!important;align-content:start!important}
+.saraDiwanMain{height:auto!important;min-height:0!important;align-items:flex-start!important;justify-content:flex-start!important;overflow:visible!important}
+.saraDiwanSeats{height:auto!important;flex:0 0 auto!important;grid-template-rows:repeat(2,auto)!important;align-content:start!important;align-items:start!important;justify-items:center!important;gap:clamp(4px,1vw,10px)!important}
+.saraDiwanSeat{width:min(100%,clamp(48px,11vw,86px))!important;max-width:86px!important;aspect-ratio:1/1!important}
+.saraDiwanChat{min-height:0!important}
+@media(max-width:650px){
+ .saraDiwanBody{grid-template-rows:auto minmax(0,1fr)!important}
+ .saraDiwanMain{height:auto!important;min-height:0!important}
+ .saraDiwanSeats{height:auto!important;grid-template-rows:repeat(2,auto)!important;gap:4px!important}
+ .saraDiwanSeat{width:min(100%,clamp(44px,15vw,70px))!important;max-width:70px!important}
+}
