@@ -315,3 +315,26 @@
 @media(max-width:370px){
  .saraDiwanToolbarActions button{font-size:10px!important;padding:6px 5px!important}
 }
+
+
+/* SARA lobby signature: refined Diwan identity and sculpted microphone seats. */
+#saraDiwanCard.saraGameCard{position:relative!important;isolation:isolate!important;overflow:hidden!important;min-height:104px!important;padding:11px 13px!important;border:1px solid #c7a765!important;border-radius:19px!important;background:linear-gradient(112deg,#101e31 0%,#172c40 52%,#25243a 100%)!important;color:#fff1ce!important;box-shadow:0 0 0 1px #f0d99a22 inset,0 7px 18px #0008,0 0 15px #d6b56a24!important}
+#saraDiwanCard.saraGameCard:before{content:"";position:absolute;inset:5px;border:1px solid #d9bd8055;border-radius:14px;pointer-events:none;z-index:-1}
+#saraDiwanCard .saraGamePic{width:76px!important;min-width:76px!important;height:76px!important;border-radius:18px!important;background:linear-gradient(145deg,#d7bd80,#806337)!important;border:1px solid #f4dfa8!important;color:#142438!important;font-size:40px!important;box-shadow:0 4px 12px #0008,inset 0 1px 2px #fff9!important}
+#saraDiwanCard .saraGameWords strong{color:#ffe7ad!important;font-size:20px!important;letter-spacing:.2px}
+#saraDiwanCard .saraGameWords small{color:#d7dce5!important}
+#saraDiwanCard .saraReadyTag{background:#244b46!important;color:#c6f4df!important;border:1px solid #6aa992!important;box-shadow:0 2px 5px #0005!important;letter-spacing:0!important}
+#saraDiwanCard:after{content:"";position:absolute;inset:auto 16px 0;height:2px;background:linear-gradient(90deg,transparent,#d9bd80,transparent);opacity:.8}
+#saraDiwanCard:active{transform:translateY(1px)!important}
+.saraDiwanSeats{gap:7px!important}
+.saraDiwanSeat{position:relative!important;isolation:isolate!important;border:1px solid #91a9c0!important;border-radius:15px!important;background:linear-gradient(155deg,#263e56,#14263b)!important;color:#f2f5fa!important;box-shadow:0 4px 0 #0b1727,0 6px 10px #0006,inset 0 1px #ffffff24!important;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease!important}
+.saraDiwanSeat:before{inset:4px!important;border:1px solid #c5d5e333!important;border-radius:10px!important}
+.saraDiwanSeat:not(:has(img)) .saraDiwanAvatar{width:clamp(34px,5vw,48px)!important;height:clamp(34px,5vw,48px)!important;border:2px solid #d7bd80!important;background:linear-gradient(145deg,#48627a,#1b3047)!important;box-shadow:0 2px 6px #0007,inset 0 1px #ffffff55!important}
+.saraDiwanSeat:has(img){border-color:#c5a969!important;box-shadow:0 4px 0 #0b1727,0 0 0 1px #d7bd8033,0 6px 12px #0008!important}
+.saraDiwanSeat.saraDiwanMuted{border-color:#c8a96b!important}
+.saraDiwanSeat.saraDiwanMuted small{color:#f0d79b!important}
+.saraDiwanSeat.speaking{border-color:#65d7ad!important;box-shadow:0 0 0 2px #65d7ad88,0 4px 0 #0b1727,0 6px 12px #0008!important}
+.saraDiwanGamesQuickMenu{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:min(420px,calc(100vw - 20px))!important;max-height:min(62dvh,520px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.saraDiwanGamesQuickMenu[hidden]{display:none!important}
+.saraDiwanGamesQuickMenu button{min-height:42px!important;text-align:center!important;font-size:12px!important;white-space:normal!important}
+@media(max-width:650px){#saraDiwanCard.saraGameCard{min-height:88px!important;padding:8px!important}#saraDiwanCard .saraGamePic{width:62px!important;min-width:62px!important;height:62px!important}#saraDiwanCard .saraGameWords strong{font-size:17px!important}.saraDiwanSeats{gap:5px!important}.saraDiwanSeat{border-radius:12px!important}}
