@@ -55,7 +55,7 @@ function makePeer(id,initiator){if(pcs.has(id))return pcs.get(id);const pc=new R
  const audioTransceiver=pc.addTransceiver('audio',{direction:'sendrecv'});pc.__diwanAudioSender=audioTransceiver.sender;
  if(localStream)audioTransceiver.sender.replaceTrack(localStream.getAudioTracks()[0]||null).catch(console.warn);
  pc.onicecandidate=e=>{if(e.candidate)sendSignal(id,{candidate:e.candidate})};
- pc.ontrack=e=>{let a=audios.get(id);if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.dataset.peer=id;document.body.append(a);audios.set(id,a)}a.srcObject=e.streams[0];a.volume=volume;a.play().catch(()=>setStatus('اضغط أي مكان لتفعيل صوت الأعضاء'))};
+ pc.ontrack=e=>{let a=audios.get(id);if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.setAttribute('autoplay','');a.setAttribute('playsinline','');a.dataset.peer=id;document.body.append(a);audios.set(id,a)}const remoteStream=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);a.srcObject=remoteStream;a.muted=false;a.volume=volume;const playRemote=()=>a.play().catch(()=>setStatus('اضغط داخل الديوان لتفعيل صوت الأعضاء'));if(e.track){e.track.onunmute=playRemote;if(!e.track.muted)playRemote()}else playRemote()};
  pc.ondatachannel=e=>attachChannel(id,e.channel);
  if(initiator){const ch=pc.createDataChannel('diwan-files');attachChannel(id,ch)}
  pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState))closePeer(id)};
