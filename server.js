@@ -324,8 +324,13 @@ function saraDiwanSnapshot(){return [...saraDiwanMembers.entries()].map(([sid,m]
 function saraDiwanBroadcast(){io.to('sara-diwan').emit('diwanState',{members:saraDiwanSnapshot(),musicOwner:saraDiwanMusicOwner})}
 function saraDiwanRemove(socket){const m=saraDiwanMembers.get(socket.id);if(!m)return;saraDiwanMembers.delete(socket.id);socket.leave('sara-diwan');if(saraDiwanMusicOwner===socket.id){saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})}saraDiwanBroadcast()}
 function saraDiwanAttach(socket){
- socket.on('diwanJoin',()=>{
-  const u=users.get(socket.data.token);if(!u||socket.data.token!==u.id)return socket.emit('diwanError','سجّل دخولك للمجلس أولاً');/* A valid authenticated socket may race with a reconnect or parallel enter event. Bind this authenticated socket before admitting it. */if(u.sid!==socket.id)u.sid=socket.id;
+ socket.on('diwanJoin',({token,proof}={})=>{
+  const roomSecret=process.env.SARA_ROOM_PASSWORD;
+  if(!roomSecret||typeof token!=='string'||!/^[a-f0-9]{24}$/.test(token)||typeof proof!=='string'||!/^[a-f0-9]{64}$/.test(proof))return socket.emit('diwanError','تعذر التحقق من حساب المجلس؛ أعد تسجيل الدخول');
+  const expected=createHmac('sha256',roomSecret).update('sara-session:'+token).digest('hex');
+  if(!timingSafeEqual(Buffer.from(expected,'hex'),Buffer.from(proof,'hex')))return socket.emit('diwanError','جلسة المجلس غير صالحة؛ أعد تسجيل الدخول');
+  const u=users.get(token);if(!u)return socket.emit('diwanError','سجّل دخولك للمجلس أولاً');
+  socket.data.token=token;
   const existing=[...saraDiwanMembers.entries()].find(([,m])=>m.userId===u.id);
   if(existing&&existing[0]!==socket.id){saraDiwanMembers.delete(existing[0]);io.to(existing[0]).emit('diwanKicked','تم نقل اتصالك إلى الجهاز الحالي')}
   if(!saraDiwanMembers.has(socket.id)&&saraDiwanMembers.size>=10)return socket.emit('diwanError','اكتملت مقاعد الديوان العشرة');
