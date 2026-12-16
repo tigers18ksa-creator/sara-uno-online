@@ -364,6 +364,7 @@ function saraDiwanAttach(socket){
   if(saraDiwanMusicOwner&&saraDiwanMusicOwner!==socket.id)return socket.emit('diwanError','يوجد عضو يشغّل أغنية الآن');
   saraDiwanMusicOwner=socket.id;io.to('sara-diwan').emit('diwanMusicState',{owner:socket.id,name:m.name})
  });
+ socket.on('diwanMusicVolume',value=>{if(saraDiwanMusicOwner!==socket.id)return;const volume=Math.max(0,Math.min(100,Number(value)||0));io.to('sara-diwan').emit('diwanMusicVolume',volume)});
  socket.on('diwanMusicUnlock',()=>{
   if(saraDiwanMusicOwner!==socket.id)return;
   saraDiwanMusicOwner=null;io.to('sara-diwan').emit('diwanMusicState',{owner:null,name:''})
