@@ -23,6 +23,10 @@ if(!socket||!$('saraDiwanOverlay')){
  return;
 }
 const overlay=$('saraDiwanOverlay'),modal=overlay.querySelector('.saraDiwanModal'),seats=$('saraDiwanSeats'),status=$('saraDiwanStatus'),count=$('saraDiwanCount');
+function syncDiwanViewport(){const vv=window.visualViewport;const h=vv&&vv.height?vv.height:window.innerHeight;if(h>0)document.documentElement.style.setProperty('--sara-diwan-viewport-height',Math.round(h)+'px')}
+syncDiwanViewport();window.addEventListener('resize',syncDiwanViewport,{passive:true});window.visualViewport?.addEventListener('resize',syncDiwanViewport,{passive:true});window.visualViewport?.addEventListener('scroll',syncDiwanViewport,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncDiwanViewport();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(window.__saraDiwanAudioCtx?.state==='suspended')window.__saraDiwanAudioCtx.resume().catch(()=>{});for(const a of audios.values())if(a.paused)a.play().catch(()=>{})}});
+
 const pcs=new Map(),audios=new Map(),channels=new Map();let monitorAudio=null;let joined=false,pendingJoin=false,diwanAuthConfirmed=false,joinRequestSent=false,selfId=null,localStream=null,rawStream=null,audioCtx=null,mediaDest=null,echoNodes=null,micOn=false,micMuted=false,members=[],musicOwner=null,volume=.85,incoming=null,musicUrl=null;
 const rtc={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]};
 function show(){overlay.hidden=false;overlay.style.display='flex';unlockAudio();join()}
