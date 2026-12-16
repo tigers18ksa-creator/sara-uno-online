@@ -117,7 +117,7 @@ function openDiwanGame(id){
 }
 document.querySelectorAll('#saraDiwanGamesQuickMenu [data-diwan-game]').forEach(b=>b.addEventListener('click',()=>openDiwanGame(b.dataset.diwanGame)));
 $('saraDiwanGameClose')?.addEventListener('click',finishActiveGame);
-for(const closeId of ['unoClose','c4Close','xoClose'])$(closeId)?.addEventListener('click',()=>{const game=closeId==='unoClose'?'gamesUNO':closeId==='c4Close'?'gamesC4':'gamesXO';if(activeGame===game)finishActiveGame()},true);
+document.addEventListener('click',e=>{const b=e.target.closest?.('#unoClose,#c4Close,#xoClose');if(!b)return;const game=b.id==='unoClose'?'gamesUNO':b.id==='c4Close'?'gamesC4':'gamesXO';if(activeGame===game)finishActiveGame()},true);
 for(const closeId of ['unoClose','c4Close','xoClose'])$(closeId)?.addEventListener('click',()=>{const game=closeId==='unoClose'?'gamesUNO':closeId==='c4Close'?'gamesC4':'gamesXO';if(activeGame===game)finishActiveGame()},true);
 $('saraDiwanGameBack').addEventListener('click',hideGameView);markGameButton();
 $('saraDiwanFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(!joined||!members.some(m=>m.id===selfId))return setStatus('ادخل الديوان أولاً');if(file.size>15*1024*1024){setStatus('الحد الأقصى للملف 15 ميجابايت');e.target.value='';return}if(!file.type.startsWith('audio/'))return setStatus('اختر ملفًا صوتيًا');socket.emit('diwanMusicLock');setStatus('جارٍ تجهيز الأغنية...');$('saraDiwanMusicStatus').textContent='انتظار تأكيد تشغيل الأغنية';window.__diwanPendingFile=file});
