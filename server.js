@@ -354,7 +354,8 @@ function saraDiwanAttach(socket){
   const m=saraDiwanMembers.get(socket.id);if(!m)return done({ok:false,error:'ادخل الديوان أولًا'});
   const now=Date.now();if(now-(socket.data.diwanChatAt||0)<650)return done({ok:false,error:'تمهل قليلًا ثم أعد الإرسال'});socket.data.diwanChatAt=now;
   const text=String(raw||'').trim().slice(0,350);if(!text)return done({ok:false,error:'اكتب رسالة أولًا'});
-  io.to('sara-diwan').emit('diwanChat',{id:socket.id,name:m.name,avatar:m.avatar||'',text,time:now});done({ok:true})
+  const currentUser=users.get(socket.data.token);const avatar=currentUser?.avatar||m.avatar||'';if(avatar)m.avatar=avatar;
+  io.to('sara-diwan').emit('diwanChat',{id:socket.id,name:currentUser?.name||m.name,avatar,text,time:now});done({ok:true})
  });
  socket.on('diwanMusicLock',()=>{
   const m=saraDiwanMembers.get(socket.id);if(!m)return;
