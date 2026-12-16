@@ -347,3 +347,9 @@
 #saraDiwanGameContent>#c4Overlay,#saraDiwanGameContent>#xoOverlay{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;z-index:4!important;overflow:hidden!important}
 #saraDiwanGameContent>#c4Overlay .c4Modal,#saraDiwanGameContent>#xoOverlay .c4Modal{width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;margin:0!important;border-radius:0!important;overflow:auto!important}
 #saraDiwanGameContent>iframe{width:100%!important;height:100%!important;min-height:0!important;display:block!important;border:0!important}
+
+/* Owner-only Diwan admission lock controls, inside and outside the room. */
+#saraDiwanAccessButton,#saraDiwanLockExternal{border:1px solid #e4c27d!important;border-radius:12px!important;background:linear-gradient(145deg,#f1d79c,#b98a48)!important;color:#241a27!important;font-weight:900!important;padding:9px 12px!important;box-shadow:0 3px 12px #0005!important;cursor:pointer!important;white-space:nowrap!important}
+#saraDiwanAccessButton[hidden],#saraDiwanLockExternal[hidden]{display:none!important}
+#saraDiwanLockExternal{position:fixed!important;right:140px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;z-index:2147483005!important;min-height:46px!important;font-size:13px!important}
+@media(max-width:650px){#saraDiwanLockExternal{right:126px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;min-height:44px!important;padding:8px 10px!important;font-size:11px!important}}
