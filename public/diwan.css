@@ -369,3 +369,10 @@
 /* Draggable music mini control */
 .saraDiwanMusicMini{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #saraDiwanMusicSeek{width:100%;accent-color:#d9b56f}
+
+/* Fixed, fully visible music favorites dialog */
+#saraDiwanMusicLibrary:not([hidden]){position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(430px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:min(78dvh,620px)!important;height:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;padding:16px!important;margin:0!important;z-index:2147483000!important;border:1px solid #d7b879!important;border-radius:18px!important;background:linear-gradient(155deg,#15283a,#091522)!important;box-shadow:0 0 0 100vmax #050912b8,0 18px 55px #000c!important}
+#saraDiwanMusicLibrary .saraDiwanMusicLibraryHead{position:sticky!important;top:-16px!important;z-index:2!important;margin:-16px -16px 12px!important;padding:13px 16px!important;background:#14263a!important;border-bottom:1px solid #b99b64!important}
+#saraDiwanMusicLibraryClose{width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;font-size:22px!important;font-weight:900!important;line-height:1!important;background:#512b37!important;color:#fff!important;border:1px solid #e0bd78!important}
+#saraDiwanMusicLibraryList{max-height:min(42dvh,340px)!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#saraDiwanMusicLibrary #saraDiwanAddMusic{display:block!important;width:100%!important;margin-top:12px!important;padding:12px!important}
