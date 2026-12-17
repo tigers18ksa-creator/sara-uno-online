@@ -39,7 +39,7 @@ $('saraDiwanAccessButton')?.addEventListener('click',requestAccessToggle);
 function show(){overlay.hidden=false;overlay.style.display='flex';syncExternalToggle();unlockAudio();join()}
 window.saraOpenDiwan=show;
 $('saraDiwanCard').onclick=show;
-function hide(){if(diwanAccessOwner&&!diwanAccessLocked)requestAccessToggle();leave();overlay.hidden=true;overlay.style.display='none';syncExternalToggle()}
+function hide(){leave();overlay.hidden=true;overlay.style.display='none';syncExternalToggle()}
 syncExternalToggle();
 function stopMicMeter(){if(micMeterFrame)cancelAnimationFrame(micMeterFrame);micMeterFrame=0;micAnalyser=null;micMeterData=null;const seat=seats.querySelector('.saraDiwanSeat.saraDiwanSelf');if(seat)seat.classList.remove('speaking')}
 function startMicMeter(source){stopMicMeter();if(!audioCtx||!source)return;micAnalyser=audioCtx.createAnalyser();micAnalyser.fftSize=512;micAnalyser.smoothingTimeConstant=.72;micMeterData=new Uint8Array(micAnalyser.fftSize);source.connect(micAnalyser);const tick=()=>{if(!micAnalyser||!micOn){stopMicMeter();return}if(micMuted){const seat=seats.querySelector('.saraDiwanSeat.saraDiwanSelf');if(seat)seat.classList.remove('speaking')}else{micAnalyser.getByteTimeDomainData(micMeterData);let sum=0;for(let i=0;i<micMeterData.length;i++){const v=(micMeterData[i]-128)/128;sum+=v*v}const level=Math.sqrt(sum/micMeterData.length);const seat=seats.querySelector('.saraDiwanSeat.saraDiwanSelf');if(seat)seat.classList.toggle('speaking',level>.035)}micMeterFrame=requestAnimationFrame(tick)};micMeterFrame=requestAnimationFrame(tick)}
