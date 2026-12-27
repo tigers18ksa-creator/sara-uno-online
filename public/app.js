@@ -47,25 +47,26 @@ function saraRenderPinned(){
  const preview=document.createElement('span');preview.textContent=p.text.replace(/\s+/g,' ');preview.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1';open.append(title,preview);bar.append(open);
  open.onclick=()=>{
   const dialog=document.createElement('dialog');dialog.dir='rtl';dialog.style.cssText='width:min(92vw,480px);max-height:80dvh;overflow:auto;border:1px solid #c6a367;border-radius:17px;background:#201c2c;color:#fff1d3;padding:16px;box-sizing:border-box;z-index:99999';
-  const heading=document.createElement('strong');heading.textContent='📌 رسالة مثبتة — '+p.name;
+  const heading=document.createElement('strong');heading.textContent=p.editedByOwner?'📌 رسالة مثبتة — عدّلها الأونر':'📌 رسالة مثبتة — '+p.name;
   const body=document.createElement('div');body.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:14px 0;text-align:right;user-select:text';
   let last=0;for(const match of p.text.matchAll(/https?:\/\/[^\s<>"']+/gi)){const raw=match[0],url=raw.replace(/[.,!?،؛)\]]+$/,'');body.append(document.createTextNode(p.text.slice(last,match.index)));const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=url;link.style.color='#7bcaff';body.append(link);last=match.index+url.length}body.append(document.createTextNode(p.text.slice(last)));
   const close=document.createElement('button');close.type='button';close.textContent='إغلاق ✕';close.style.cssText='display:block;margin-inline-start:auto;padding:7px 15px;border-radius:8px';close.onclick=()=>dialog.close();
   dialog.append(heading,body,close);dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
  };
- if(isPrimary){const unpin=document.createElement('button');unpin.type='button';unpin.textContent='إلغاء';unpin.style.cssText='font-size:11px;color:#ffd0d0;border:1px solid #b27575;background:#3d2431;border-radius:8px;padding:5px 8px';unpin.onclick=()=>saraPinChange(null);bar.append(unpin)}
+ if(isPrimary){const edit=document.createElement('button');edit.type='button';edit.textContent='✏️ تعديل';edit.setAttribute('aria-label','تعديل المثبتة');edit.style.cssText='flex-shrink:0;white-space:nowrap;font-size:11px;color:#ffe5b2;border:1px solid #d4b276;background:#42334a;border-radius:8px;padding:5px 8px';edit.onclick=()=>saraOpenMessageEditor(p,true);bar.append(edit);const unpin=document.createElement('button');unpin.type='button';unpin.textContent='إلغاء';unpin.style.cssText='font-size:11px;color:#ffd0d0;border:1px solid #b27575;background:#3d2431;border-radius:8px;padding:5px 8px';unpin.onclick=()=>saraPinChange(null);bar.append(unpin)}
 }
 s.on('saraPinnedMessage',value=>{saraPinnedMessage=value&&typeof value.text==='string'?value:null;saraRenderPinned();if(me){$('messages')._saraRenderedIds=[];renderMessages()}});
 s.on('entered',()=>s.emit('saraGetPinnedMessage'));
 
 
-function saraOpenMessageEditor(m){
+function saraOpenMessageEditor(m,pinned=false){
+ if(pinned&&(!isPrimary||saraPinnedMessage?.id!==m.id||saraPinnedMessage.text!==m.text))return toast('افتح الرسالة المثبتة من جديد');
  if(document.getElementById('saraMessageEditor'))return;
  const dialog=document.createElement('dialog');dialog.id='saraMessageEditor';dialog.dir='rtl';
  dialog.setAttribute('aria-labelledby','saraEditHeading');
  dialog.style.cssText='position:fixed;inset:auto 0 auto 0;margin:0 auto;transform:translateY(-50%);width:min(94vw,580px);max-width:94vw;padding:0;border:1px solid #d4b276;border-radius:20px;background:#211d2d;color:#fff3dc;box-sizing:border-box;overflow:hidden;box-shadow:0 16px 60px #0009';
  const form=document.createElement('form');form.style.cssText='display:flex;flex-direction:column;gap:10px;height:100%;padding:15px;box-sizing:border-box;min-height:0';
- const heading=document.createElement('h2');heading.id='saraEditHeading';heading.textContent='✏️ تعديل الرسالة';heading.style.cssText='margin:0;font-size:18px;color:#ffe0a0;flex-shrink:0';heading.tabIndex=-1;
+ const heading=document.createElement('h2');heading.id='saraEditHeading';heading.textContent=pinned?'✏️ تعديل المثبتة':'✏️ تعديل الرسالة';heading.style.cssText='margin:0;font-size:18px;color:#ffe0a0;flex-shrink:0';heading.tabIndex=-1;
  const area=document.createElement('textarea');area.value=m.text||'';area.dir='auto';area.maxLength=1500;area.spellcheck=false;area.setAttribute('aria-label','نص الرسالة الكامل');
  area.style.cssText='display:block;width:100%;flex:1 1 0;min-height:0;box-sizing:border-box;resize:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:16px;line-height:1.65;padding:12px;border:1px solid #9e8258;border-radius:12px;background:#121522;color:#fff;outline-offset:2px;user-select:text;-webkit-user-select:text';
  const info=document.createElement('div');info.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#d7c4a3;flex-shrink:0';
@@ -79,7 +80,7 @@ function saraOpenMessageEditor(m){
  function fit(){const height=viewport?.height||window.innerHeight;dialog.style.top=((viewport?.offsetTop||0)+height/2)+'px';dialog.style.height=Math.min(620,Math.max(160,height-24))+'px';dialog.style.maxHeight=Math.max(160,height-16)+'px'}
  let saving=false;
  form.addEventListener('submit',e=>{e.preventDefault();if(saving)return;const next=area.value.trim();if(!next){status.textContent='الرسالة ما تكون فاضية';return}if(next===m.text){dialog.close();return}if(!s.connected){status.textContent='الاتصال غير متاح، حاول مرة ثانية';return}saving=true;save.disabled=true;cancel.disabled=true;area.readOnly=true;save.textContent='جاري الحفظ…';status.textContent='';
- s.timeout(15000).emit('editMessage',{id:m.id,to:m.to?m.from===me?m.to:m.from:null,text:next},(err,result)=>{saving=false;if(!err&&result?.ok){dialog.close();toast('تم تعديل الرسالة');return}save.disabled=false;cancel.disabled=false;area.readOnly=false;save.textContent='حفظ التعديل';status.textContent=result?.error||'تعذر الحفظ، حاول مجددًا'})});
+ s.timeout(15000).emit(pinned?'saraEditPinnedMessage':'editMessage',pinned?{id:m.id,previousText:m.text,text:next}:{id:m.id,to:m.to?m.from===me?m.to:m.from:null,text:next},(err,result)=>{saving=false;if(!err&&result?.ok){dialog.close();toast(pinned?'تم تعديل المثبتة للجميع':'تم تعديل الرسالة');return}save.disabled=false;cancel.disabled=false;area.readOnly=false;save.textContent='حفظ التعديل';status.textContent=result?.error||'تعذر الحفظ، حاول مجددًا'})});
  dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault()});
  dialog.addEventListener('close',()=>{viewport?.removeEventListener('resize',fit);viewport?.removeEventListener('scroll',fit);window.removeEventListener('resize',fit);dialog.remove()},{once:true});
  document.body.append(dialog);fit();viewport?.addEventListener('resize',fit);viewport?.addEventListener('scroll',fit);window.addEventListener('resize',fit);heading.setAttribute('autofocus','');dialog.showModal();heading.focus({preventScroll:true});area.setSelectionRange(0,0);area.scrollTop=0;
