@@ -28,12 +28,13 @@ async function saraLoadPin(){
  saraPinLoaded=true;
 }
 function saraPinTask(fn){const task=saraPinQueue.then(async()=>{await saraLoadPin();return fn()});saraPinQueue=task.catch(()=>{});return task}
+function saraPinForUser(u){return saraPinned?{...saraPinned,canEdit:!!u?.primary}:null}
 async function saraSavePin(value){
  const text=JSON.stringify(value);
  if(saraPinRow)await store('edit',{id:SARA_PIN_ID,text});
  else {await store('add',{message:{id:SARA_PIN_ID,from:SARA_PIN_FROM,to:SARA_PIN_TO,name:'Pinned message',text,image:'',video:'',color:'#000000',time:Date.now()}});saraPinRow=true;}
  saraPinned=value;
- for(const u of users.values())if(u.sid)io.to(u.sid).emit('saraPinnedMessage',saraPinned);
+ for(const u of users.values())if(u.sid)io.to(u.sid).emit('saraPinnedMessage',saraPinForUser(u));
 }
 saraPinTask(()=>{}).catch(e=>console.error('Pinned message load:',e.message));
 
@@ -166,7 +167,7 @@ app.get('/api/push-key',(_req,res)=>res.set('Cache-Control','no-store').json({pu
 const PACMAN_ROOM='sara:pacman:chat',pacmanHistory=[];
 io.on('connection',s=>{
 
-  s.on('saraGetPinnedMessage',async()=>{const u=users.get(s.data.token);if(!u||u.sid!==s.id)return;try{await saraPinTask(()=>{});s.emit('saraPinnedMessage',saraPinned)}catch(e){console.error('Pin load:',e.message)}});
+  s.on('saraGetPinnedMessage',async()=>{const u=users.get(s.data.token);if(!u||u.sid!==s.id)return;try{await saraPinTask(()=>{});s.emit('saraPinnedMessage',saraPinForUser(u))}catch(e){console.error('Pin load:',e.message)}});
   s.on('saraEditPinnedMessage',async(data,ack)=>{
     const done=typeof ack==='function'?ack:()=>{};
     try{await saraPinTask(async()=>{
