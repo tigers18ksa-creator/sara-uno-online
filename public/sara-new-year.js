@@ -1,16 +1,17 @@
 (()=>{
   'use strict';
   const socket=window.saraBroadcastSocket;
-  const chat=document.getElementById('chat');
-  if(!socket||!chat)return;
+  const chat=document.getElementById('chat'),messages=document.getElementById('messages');
+  if(!socket||!chat||!messages)return;
   const date=Date.parse('2027-01-01T00:00:00+03:00');
   let enabled=false,ready=false,serverAt=0,serverPerf=0,timer=0,inflight=false,claimed=false,retryAfter=0,generation=0,closeTimer=0,layer=null,stateRetry=0;
-  // Independent, compact strip above the chat, not inside its scrolling content.
+  // Keep the existing pinned bar directly below the radar. The countdown follows it, outside the scrolling message list.
   const banner=document.createElement('section');
   banner.id='sara2027Banner';banner.hidden=true;banner.dir='rtl';
   banner.setAttribute('aria-label','احتفال رأس السنة 2027');
   banner.innerHTML='<div class="sara2027Intro sara2027Current"><small>نودّع عام</small><b>2026</b><em>الآن</em></div><div class="sara2027Clock" dir="ltr" role="timer" aria-label="الوقت المتبقي"><div class="sara2027Unit"><div class="sara2027Pair"><div class="sara2027Digit"><span class="sara2027Old" aria-hidden="true">0</span><span class="sara2027New" aria-hidden="true">0</span></div><div class="sara2027Digit"><span class="sara2027Old" aria-hidden="true">0</span><span class="sara2027New" aria-hidden="true">0</span></div></div><small>ساعة</small></div><span class="sara2027Colon" aria-hidden="true">:</span><div class="sara2027Unit"><div class="sara2027Pair"><div class="sara2027Digit"><span class="sara2027Old" aria-hidden="true">0</span><span class="sara2027New" aria-hidden="true">0</span></div><div class="sara2027Digit"><span class="sara2027Old" aria-hidden="true">0</span><span class="sara2027New" aria-hidden="true">0</span></div></div><small>دقيقة</small></div><span class="sara2027Colon" aria-hidden="true">:</span><div class="sara2027Unit"><div class="sara2027Pair"><div class="sara2027Digit"><span class="sara2027Old" aria-hidden="true">0</span><span class="sara2027New" aria-hidden="true">0</span></div><div class="sara2027Digit"><span class="sara2027Old" aria-hidden="true">0</span><span class="sara2027New" aria-hidden="true">0</span></div></div><small>ثانية</small></div></div><div class="sara2027Intro sara2027Upcoming"><small>نستقبل عام</small><b>2027</b><em>قريباً ✦</em></div>';
-  chat.before(banner);
+  function placeBanner(){if(banner.parentNode!==messages.parentNode||banner.nextElementSibling!==messages)messages.before(banner)}
+  placeBanner();
   const clock=banner.querySelector('.sara2027Clock');
   const digitCells=Array.from(banner.querySelectorAll('.sara2027Digit')).map(cell=>({cell,old:cell.querySelector('.sara2027Old'),next:cell.querySelector('.sara2027New')}));
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -150,7 +151,8 @@
     generation++;inflight=false;retryAfter=0;clearTimeout(stateRetry);
     tick();
   }
-  socket.on('entered',()=>{transportChanged();sync()});
+  socket.on('entered',()=>{placeBanner();transportChanged();sync()});
+  socket.on('saraPinnedMessage',placeBanner);
   socket.on('disconnect',transportChanged);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTick();dismiss()}else{sync();tick()}});
   document.addEventListener('fullscreenchange',()=>{if(visible()){sync();tick()}else{clearTick();dismiss()}});
