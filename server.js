@@ -146,17 +146,37 @@ setTimeout(()=>saraExpirePublicMessages(),15000);
 setInterval(()=>saraExpirePublicMessages(),5*60*1000);
 const saraMessageReactions=new Map();
 const REACTION_STORE_FROM='sara-reactions-system',REACTION_STORE_TO='sara-reactions-log';
-const reactionReady=store('private',{sender:REACTION_STORE_FROM,other:REACTION_STORE_TO}).then(rows=>{
-  for(const row of (Array.isArray(rows)?rows:[])){
-    try{
-      const event=JSON.parse(row.text||'');
-      if(!event||!event.id||!event.user||!['❤️','😂','👍','🥰','😮','👏','😢','🔥','😍','👌🏻'].includes(event.emoji))continue;
-      const reactions=saraMessageReactions.get(event.id)||{};
-      if(event.remove)delete reactions[event.user];else reactions[event.user]={emoji:event.emoji,name:event.name||''};
-      if(Object.keys(reactions).length)saraMessageReactions.set(event.id,reactions);else saraMessageReactions.delete(event.id);
-    }catch(e){}
-  }
-}).catch(e=>{console.error('Could not load saved reactions:',e)});
+let reactionReady=null,reactionsLoaded=false;
+function ensureReactionReady(){
+  if(reactionsLoaded)return Promise.resolve(true);
+  if(reactionReady)return reactionReady;
+  reactionReady=store('private',{sender:REACTION_STORE_FROM,other:REACTION_STORE_TO}).then(rows=>{
+    if(!Array.isArray(rows))throw Error('Invalid reaction history');
+    const next=new Map();
+    for(const row of rows){
+      try{
+        const event=JSON.parse(row.text||'');
+        if(!event||typeof event.id!=='string'||typeof event.user!=='string'||!['❤️','😂','👍','🥰','😮','👏','😢','🔥','😍','👌🏻'].includes(event.emoji))continue;
+        const reactions=next.get(event.id)||Object.create(null);
+        if(event.remove)delete reactions[event.user];else reactions[event.user]={emoji:event.emoji,name:event.name||''};
+        if(Object.keys(reactions).length)next.set(event.id,reactions);else next.delete(event.id);
+      }catch{}
+    }
+    saraMessageReactions.clear();for(const [id,reactions] of next)saraMessageReactions.set(id,reactions);
+    reactionsLoaded=true;console.log('Saved reaction history loaded:',rows.length,'events,',next.size,'messages');
+    return true;
+  }).catch(e=>{console.error('Could not load saved reactions:',e);return false}).finally(()=>{reactionReady=null});
+  return reactionReady;
+}
+function saraSendReactionSnapshot(socket,attempt=0){
+  void ensureReactionReady().then(ok=>{
+    const u=users.get(socket.data.token);
+    if(!socket.connected||!u||u.sid!==socket.id)return;
+    if(ok)socket.emit('saraReactionSnapshot',Object.fromEntries(saraMessageReactions));
+    else if(attempt<3){const timer=setTimeout(()=>saraSendReactionSnapshot(socket,attempt+1),15000);timer.unref?.()}
+  });
+}
+void ensureReactionReady();
 let saraLive=null;const saraLiveViewers=new Set();const saraLiveComments=[];const saraLiveNames=new Map();const saraLiveState=()=>({active:!!saraLive,startedAt:saraLive?.startedAt||0,host:saraLive?.host||'',viewers:saraLiveViewers.size});const saraLiveBroadcast=()=>io.emit('saraLiveState',saraLiveState());
 installVideoTrim(app,io,users);
 let winterEnabled=false;const WINTER_FILE=process.env.SARA_WINTER_FILE||'/var/data/sara-winter.json';try{winterEnabled=JSON.parse(readFileSync(WINTER_FILE,'utf8')).enabled===true}catch(e){}
@@ -221,13 +241,12 @@ io.on('connection',s=>{
   s.on('saraLiveComment',({text}={})=>{const u=users.get(s.data.token);if(!u||u.sid!==s.id||!saraLive)return;const message=String(text||'').trim().slice(0,250);if(!message)return;const now=Date.now();if(s.data.lastLiveComment&&now-s.data.lastLiveComment<650)return;s.data.lastLiveComment=now;const item={name:u.name,text:message,at:now};saraLiveComments.push(item);if(saraLiveComments.length>100)saraLiveComments.shift();io.emit('saraLiveComment',item)});
   s.on('disconnect',()=>{if(saraLive?.sid===s.id){saraLive=null;saraLiveViewers.clear();saraLiveBroadcast();io.emit('saraLiveEnded')}else if(saraLiveViewers.delete(s.id)){saraLiveNames.delete(s.id);if(saraLive)io.to(saraLive.sid).emit('saraLiveViewerLeft',{id:s.id});saraLiveBroadcast()}});
 
-  reactionReady.then(()=>s.emit('saraReactionSnapshot',Object.fromEntries(saraMessageReactions))).catch(()=>{});
   s.on('saraReactMessage',async({id,emoji}={})=>{
     const u=users.get(s.data.token);
     if(!u||u.sid!==s.id||typeof id!=='string'||!['❤️','😂','👍','🥰','😮','👏','😢','🔥','😍','👌🏻'].includes(emoji))return;
     try{
-      await reactionReady;
-      const reactions=saraMessageReactions.get(id)||{};
+      if(!await ensureReactionReady())return s.emit('saraReactionError','تعذر تحميل التفاعلات، حاول مرة ثانية');
+      const reactions=saraMessageReactions.get(id)||Object.create(null);
       const remove=reactions[u.id]?.emoji===emoji||reactions[u.id]===emoji;
       await store('add',{message:{id:'reaction-'+uid(),from:REACTION_STORE_FROM,to:REACTION_STORE_TO,name:'Reaction log',text:JSON.stringify({id,user:u.id,name:u.name,emoji,remove}),image:'',video:'',color:'#000000',time:Date.now()}});
       if(remove)delete reactions[u.id];else reactions[u.id]={emoji,name:u.name};
@@ -236,7 +255,7 @@ io.on('connection',s=>{
 
     }catch(e){console.error('Could not save reaction:',e);s.emit('saraReactionError','تعذر حفظ التفاعل، حاول مرة ثانية')}
   });
-  s.on('enter',async({name,token,color,roomPassword,sessionProof,roleProof:providedRoleProof}={})=>{const roomSecret=process.env.SARA_ROOM_PASSWORD;if(!roomSecret)return s.emit('chatError','لم يتم إعداد رمز دخول المجلس في الخادم');const signature=t=>createHmac('sha256',roomSecret).update('sara-session:'+t).digest('hex');const validSession=typeof token==='string'&&token.length>=12&&typeof sessionProof==='string'&&/^[a-f0-9]{64}$/.test(sessionProof)&&timingSafeEqual(Buffer.from(signature(token),'hex'),Buffer.from(sessionProof,'hex'));if(!validSession&&String(roomPassword||'')!==roomSecret)return s.emit('chatError','الرقم السري للمجلس غير صحيح');name=String(name||'').trim().slice(0,24);if(!name)return s.emit('chatError','اكتب اسمك');if(banned.has(token))return s.emit('chatError','تم حظرك من المجلس');if(!(validSession&&typeof token==='string'&&/^[a-f0-9]{24}$/.test(token)))token=uid();let u=users.get(token);const saraFreshPresence=!u||!u.sid;if(!u){u={id:token,name,color:validColor(color)};users.set(token,u)}u.name=name;u.color=validColor(color||u.color);s.data.token=token;s.join('user:'+token);await memberFramesReady;u.memberFrame=savedMemberFrames[token]||savedMemberFrames['name:'+name.normalize('NFKC').trim().toLocaleLowerCase('ar')]||u.memberFrame||'none';u.sid=s.id;const restoredRole=(u.roleRevoked||revokedRoles.has(token))?null:verifiedRole(token,providedRoleProof);if(restoredRole){u.admin=true;u.owner=true;u.primary=restoredRole==='primary';ownerRegistry.set(u.id,{name:u.name,primary:!!u.primary});saveOwners()}if(ownerRegistry.has(token)&&!revokedRoles.has(token)){const reg=ownerRegistry.get(token);u.admin=true;u.owner=true;u.primary=!!reg.primary;reg.name=u.name;saveOwners()}if(roomClosed&&!u.owner){s.emit('roomGateState',{closed:true});return;}let history;try{history=(await store('public')).map(decodeMessage)}catch(e){console.error(e);return s.emit('chatError','تعذر تحميل الرسائل، حاول مرة ثانية')}s.emit('roomWallpaper',{image:sharedWallpaper});s.emit('entered',{id:token,token,sessionProof:signature(token),color:u.color,admin:!!u.admin,owner:!!u.owner,primary:!!u.primary,memberFrame:u.memberFrame,history});saraNewYear.entered(s,u);s.emit('connect4State',c4State());s.emit('memberFramesSnapshot',savedMemberFrames);roster();if(saraFreshPresence&&!u.owner){io.emit('saraMemberArrived',{name:u.name,id:u.id});io.of('/uno').emit('saraMemberArrived',{name:u.name,id:u.id});io.of('/guest').emit('saraMemberArrived',{name:u.name,id:u.id});io.of('/premium').emit('saraMemberArrived',{name:u.name,id:u.id})}});
+  s.on('enter',async({name,token,color,roomPassword,sessionProof,roleProof:providedRoleProof}={})=>{const roomSecret=process.env.SARA_ROOM_PASSWORD;if(!roomSecret)return s.emit('chatError','لم يتم إعداد رمز دخول المجلس في الخادم');const signature=t=>createHmac('sha256',roomSecret).update('sara-session:'+t).digest('hex');const validSession=typeof token==='string'&&token.length>=12&&typeof sessionProof==='string'&&/^[a-f0-9]{64}$/.test(sessionProof)&&timingSafeEqual(Buffer.from(signature(token),'hex'),Buffer.from(sessionProof,'hex'));if(!validSession&&String(roomPassword||'')!==roomSecret)return s.emit('chatError','الرقم السري للمجلس غير صحيح');name=String(name||'').trim().slice(0,24);if(!name)return s.emit('chatError','اكتب اسمك');if(banned.has(token))return s.emit('chatError','تم حظرك من المجلس');if(!(validSession&&typeof token==='string'&&/^[a-f0-9]{24}$/.test(token)))token=uid();let u=users.get(token);const saraFreshPresence=!u||!u.sid;if(!u){u={id:token,name,color:validColor(color)};users.set(token,u)}u.name=name;u.color=validColor(color||u.color);s.data.token=token;s.join('user:'+token);await memberFramesReady;u.memberFrame=savedMemberFrames[token]||savedMemberFrames['name:'+name.normalize('NFKC').trim().toLocaleLowerCase('ar')]||u.memberFrame||'none';u.sid=s.id;const restoredRole=(u.roleRevoked||revokedRoles.has(token))?null:verifiedRole(token,providedRoleProof);if(restoredRole){u.admin=true;u.owner=true;u.primary=restoredRole==='primary';ownerRegistry.set(u.id,{name:u.name,primary:!!u.primary});saveOwners()}if(ownerRegistry.has(token)&&!revokedRoles.has(token)){const reg=ownerRegistry.get(token);u.admin=true;u.owner=true;u.primary=!!reg.primary;reg.name=u.name;saveOwners()}if(roomClosed&&!u.owner){s.emit('roomGateState',{closed:true});return;}let history;try{history=(await store('public')).map(decodeMessage)}catch(e){console.error(e);return s.emit('chatError','تعذر تحميل الرسائل، حاول مرة ثانية')}s.emit('roomWallpaper',{image:sharedWallpaper});s.emit('entered',{id:token,token,sessionProof:signature(token),color:u.color,admin:!!u.admin,owner:!!u.owner,primary:!!u.primary,memberFrame:u.memberFrame,history});saraNewYear.entered(s,u);saraSendReactionSnapshot(s);s.emit('connect4State',c4State());s.emit('memberFramesSnapshot',savedMemberFrames);roster();if(saraFreshPresence&&!u.owner){io.emit('saraMemberArrived',{name:u.name,id:u.id});io.of('/uno').emit('saraMemberArrived',{name:u.name,id:u.id});io.of('/guest').emit('saraMemberArrived',{name:u.name,id:u.id});io.of('/premium').emit('saraMemberArrived',{name:u.name,id:u.id})}});
 const FRAME_SENDER='__sara_member_frame_state__',FRAME_RECIPIENT='__sara_member_frame_log__';
 let savedMemberFrames={};
 const memberFramesReady=store('private',{sender:FRAME_SENDER,other:FRAME_RECIPIENT}).then(rows=>{for(const row of (Array.isArray(rows)?rows:[]).sort((a,b)=>Number(a.time)-Number(b.time))){if(row.from!==FRAME_SENDER||row.to!==FRAME_RECIPIENT)continue;try{const x=JSON.parse(row.text||'');if(typeof x.key==='string'&&typeof x.frame==='string')savedMemberFrames[x.key]=x.frame}catch{}}}).catch(e=>console.error('Load persistent frames failed:',e));
