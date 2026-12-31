@@ -61,25 +61,35 @@
     @media(max-width:360px){#sara2027Banner{gap:3px;padding:4px 5px}#sara2027Banner .sara2027Intro{flex-basis:51px}#sara2027Banner .sara2027Current b{font-size:22px}#sara2027Banner .sara2027Upcoming b{font-size:25px}#sara2027Banner .sara2027Intro small,#sara2027Banner .sara2027Intro em{font-size:9px}#sara2027Banner .sara2027Clock{gap:2px}}
     @media(max-height:480px){#sara2027Banner{height:47px;margin:2px 0 0;padding:2px 7px}#sara2027Banner .sara2027Intro em{display:none}#sara2027Banner .sara2027Intro b{font-size:22px}#sara2027Banner .sara2027Digit{height:28px;font-size:19px}#sara2027Banner .sara2027Unit{gap:2px}}
     @media(prefers-reduced-motion:reduce){#sara2027Banner::before,#sara2027Banner .sara2027Upcoming b,#sara2027Banner .sara2027Digit>span{animation:none!important}#sara2027Banner .sara2027Rolling .sara2027Old{visibility:hidden}}
-    #sara2027Layer{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden;z-index:2147483000;padding:20px;box-sizing:border-box;isolation:isolate}
-    #sara2027Card{position:relative;direction:rtl;max-width:min(320px,100%);width:100%;padding:22px 16px;text-align:center;border:1px solid #eac783;border-radius:23px;background:linear-gradient(145deg,#2f2216,#121019 55%,#3b2d17);color:#ffe9bd;box-shadow:0 10px 35px #0009,0 0 24px #c2924770;font-family:Cairo,system-ui,sans-serif;box-sizing:border-box}
-    #sara2027Year{font:900 clamp(52px,17vw,80px)/1.2 Georgia,serif;color:#f5d18b;text-shadow:0 0 15px #cb9c4d99;letter-spacing:4px}
+    #sara2027Layer{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;overflow:hidden;z-index:2147483000;padding:20px;box-sizing:border-box;isolation:isolate;background:radial-gradient(ellipse at center,#110d1635 0%,#100f2350 70%,#080a1660 100%)}
+    #sara2027Layer .sara2027Fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    #sara2027Card{z-index:1;position:relative;direction:rtl;max-width:min(320px,100%);width:100%;padding:22px 16px;text-align:center;border:1px solid #ffdfa2;border-radius:23px;background:linear-gradient(155deg,#47311b,#15111d 45%,#2c1e18 80%,#553917);color:#ffe9bd;box-shadow:0 12px 36px #0009,inset 0 0 25px #d7a5441a,0 0 13px #fcd78d88,0 0 38px #e8a54355;font-family:Cairo,system-ui,sans-serif;box-sizing:border-box}
+    #sara2027YearWrap{position:relative;display:grid;place-items:center;isolation:isolate;margin:-5px 0 4px;min-height:95px}
+    #sara2027YearWrap::before{content:"";position:absolute;inset:1% -5%;z-index:-1;background:radial-gradient(ellipse at center,#ffeaa552 0%,#d8a94430 40%,transparent 73%);animation:saraYearHalo 2.5s ease-in-out 4 both;pointer-events:none}
+    #sara2027YearWrap::after{content:"✦";position:absolute;left:1%;top:20%;font:22px/1 Georgia,serif;color:#fff4b3;text-shadow:0 0 11px #ffd06c;animation:saraYearStar 2.5s ease-in-out 4 both;pointer-events:none}
+    #sara2027Year{display:inline-block;direction:ltr;position:relative;font:900 clamp(58px,20vw,89px)/1.12 Georgia,serif;letter-spacing:1px;color:#f5d18b;background:linear-gradient(115deg,#cf8a32 4%,#ffe299 23%,#fff5cd 34%,#edb95c 49%,#fffbea 53%,#ffd780 59%,#ab681c 83%,#ffe8a0 95%);background-size:260% 100%;background-position:25% 50%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px #3a260f;paint-order:stroke fill;filter:drop-shadow(0 1px 0 #16100d) drop-shadow(0 0 5px #efd394) drop-shadow(0 0 11px #dca14a);transform-origin:50% 65%;animation:saraYearMotion 2.5s ease-in-out 4 both,saraYearSweep 2.5s ease-in-out 4 both,saraYearGlow 2.5s ease-in-out 4 both}
+    @keyframes saraYearMotion{0%,100%{transform:none}22%{transform:translateY(-3px) rotate(-2.4deg) scale(1.05)}45%{transform:translateY(-5px) rotate(2.4deg) scale(1.09)}68%{transform:translateY(-1px) rotate(-1.1deg) scale(1.03)}85%{transform:translateY(1px) rotate(.5deg) scale(1)}}
+    @keyframes saraYearSweep{0%,100%{background-position:5% 50%}50%{background-position:95% 50%}}
+    @keyframes saraYearGlow{0%,100%{filter:drop-shadow(0 1px 0 #16100d) drop-shadow(0 0 4px #ffe7b1) drop-shadow(0 0 9px #e5a03c)}48%{filter:drop-shadow(0 1px 0 #16100d) drop-shadow(0 0 6px #fff0c6) drop-shadow(0 0 15px #efb34e)}}
+    @keyframes saraYearHalo{0%,100%{opacity:.6;transform:scale(.9)}48%{opacity:1;transform:scale(1.06)}}
+    @keyframes saraYearStar{0%,100%{transform:rotate(0) scale(.72);opacity:.65}45%{transform:rotate(60deg) scale(1.16);opacity:1}}
     #sara2027Heading{font-weight:900;font-size:19px;line-height:1.6;overflow-wrap:anywhere}#sara2027Message{font-size:14px;line-height:1.8;margin:7px 0 16px;color:#f5dcae}
     #sara2027Dismiss{pointer-events:auto;padding:9px 18px;border-radius:12px;background:linear-gradient(#ffe1a2,#c1944f);color:#282016;font-weight:900;border:1px solid #ffebaa}
     #sara2027Layer .sara2027Spark{pointer-events:none;position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c);animation:sara2027Burst 2.1s var(--d) ease-out both}
     @keyframes sara2027Burst{0%{opacity:0;transform:translate(0,0) scale(.6)}12%{opacity:1;transform:translate(0,0) scale(1.3)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}
-    @media(prefers-reduced-motion:reduce){#sara2027Layer .sara2027Spark{display:none}}
+    @media(prefers-reduced-motion:reduce){#sara2027Layer .sara2027Spark{display:none}#sara2027Year,#sara2027YearWrap::before,#sara2027YearWrap::after{animation:none!important}}
   `;
   document.head.append(style);
   const roomReady=()=>window.saraMainAuthenticated===true&&!chat.hidden;
   const visible=()=>!document.hidden&&!document.fullscreenElement&&!document.webkitFullscreenElement;
   const serverNow=()=>serverAt+Math.max(0,performance.now()-serverPerf);
-  function dismiss(){clearTimeout(closeTimer);layer?.remove();layer=null}
+  let stopCelebration=null;
+  function dismiss(){clearTimeout(closeTimer);try{stopCelebration?.()}catch{}stopCelebration=null;layer?.remove();layer=null}
   function greeting(name){
     if(!enabled||!roomReady()||!visible())return;
     dismiss();
     layer=document.createElement('div');layer.id='sara2027Layer';
-    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!window.sara2027GrandCelebration&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       const colors=['#ffdc89','#ffe9c4','#ff9f86','#c4d8ff'];
       for(let i=0;i<40;i++){
         const spark=document.createElement('i');spark.className='sara2027Spark';spark.setAttribute('aria-hidden','true');
@@ -91,11 +101,11 @@
       }
     }
     const card=document.createElement('div');card.id='sara2027Card';card.setAttribute('role','status');
-    const year=document.createElement('div');year.id='sara2027Year';year.textContent='2027';
+    const yearWrap=document.createElement('div');yearWrap.id='sara2027YearWrap';const year=document.createElement('div');year.id='sara2027Year';year.textContent='2027';yearWrap.append(year);
     const heading=document.createElement('div');heading.id='sara2027Heading';heading.textContent='كل عام وأنت بخير يا '+String(name||'عضو');
     const message=document.createElement('div');message.id='sara2027Message';message.textContent='كل عام وأنت جزء من حكاية مجلس سارة ❤️';
     const close=document.createElement('button');close.id='sara2027Dismiss';close.type='button';close.textContent='العودة للمجلس';close.onclick=dismiss;
-    card.append(year,heading,message,close);layer.append(card);document.body.append(layer);closeTimer=setTimeout(dismiss,10000);
+    card.append(yearWrap,heading,message,close);layer.append(card);document.body.append(layer);closeTimer=setTimeout(dismiss,10000);try{if(typeof window.sara2027GrandCelebration==='function')stopCelebration=window.sara2027GrandCelebration(layer)}catch{}
   }
   function restore(){banner.hidden=true}
   function clearTick(){clearTimeout(timer);timer=0}
@@ -149,3 +159,4 @@
   // Only this strip takes space; no media loading, sound, or message-list changes.
   sync();
 })();
+
