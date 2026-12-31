@@ -5,7 +5,7 @@
   const panel=document.querySelector('.settingsPanel');
   if(!socket||!chat||!panel)return;
   const date=Date.parse('2027-01-01T00:00:00+03:00');
-  let enabled=false,ready=false,serverAt=0,serverPerf=0,timer=0,inflight=false,claimed=false,retryAfter=0,generation=0,closeTimer=0,layer=null;
+  let enabled=false,ready=false,serverAt=0,serverPerf=0,timer=0,inflight=false,claimed=false,retryAfter=0,generation=0,closeTimer=0,layer=null,stateRetry=0;
   const wrap=document.createElement('div');
   wrap.id='sara2027Settings';wrap.hidden=true;
   const toggle=document.createElement('button');
@@ -16,8 +16,8 @@
   // Independent, compact strip above the chat, not inside its scrolling content.
   const banner=document.createElement('section');
   banner.id='sara2027Banner';banner.hidden=true;banner.dir='rtl';
-  banner.setAttribute('aria-label','احتفال رأس السنة 2027 بتوقيت مكة المكرمة');
-  banner.innerHTML='<div class="sara2027Intro"><small>نستقبل عام</small><b>2027</b></div><div class="sara2027Clock" dir="ltr" aria-label="الوقت المتبقي"><div><b id="sara2027Hours">00</b><small>ساعة</small></div><span>:</span><div><b id="sara2027Minutes">00</b><small>دقيقة</small></div><span>:</span><div><b id="sara2027Seconds">00</b><small>ثانية</small></div></div><div class="sara2027Zone"><span aria-hidden="true">✦</span><small>بتوقيت مكة</small></div><div class="sara2027Welcome" hidden><span aria-hidden="true">✦</span><strong>أهلاً بعام <b>2027</b></strong><span aria-hidden="true">✦</span><small>كل عام ومجلس سارة بخير</small></div>';
+  banner.setAttribute('aria-label','احتفال رأس السنة 2027');
+  banner.innerHTML='<div class="sara2027Intro"><small>نستقبل عام</small><b>2027</b></div><div class="sara2027Clock" dir="ltr" aria-label="الوقت المتبقي"><div><b id="sara2027Hours">00</b><small>ساعة</small></div><span>:</span><div><b id="sara2027Minutes">00</b><small>دقيقة</small></div><span>:</span><div><b id="sara2027Seconds">00</b><small>ثانية</small></div></div><div class="sara2027Zone"><span aria-hidden="true">✦</span></div><div class="sara2027Welcome" hidden><span aria-hidden="true">✦</span><strong>أهلاً بعام <b>2027</b></strong><span aria-hidden="true">✦</span><small>كل عام ومجلس سارة بخير</small></div>';
   chat.before(banner);
   const intro=banner.querySelector('.sara2027Intro'),clock=banner.querySelector('.sara2027Clock'),zone=banner.querySelector('.sara2027Zone'),welcome=banner.querySelector('.sara2027Welcome');
   const hours=banner.querySelector('#sara2027Hours'),minutes=banner.querySelector('#sara2027Minutes'),seconds=banner.querySelector('#sara2027Seconds');
@@ -25,7 +25,7 @@
   style.textContent=`
     #sara2027Settings{margin:8px 0}#sara2027Toggle{width:100%;padding:10px;border:1px solid #c8a76c;border-radius:10px;color:#ffe7b5;background:#2a2634;font-weight:800}#sara2027Status{display:block;text-align:center;color:#e2c99d;font-size:11px}
     #sara2027Banner{position:relative;box-sizing:border-box;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;width:100%;min-width:0;height:58px;padding:4px 10px;margin:4px 0 1px;border:1px solid #e6bd76;border-radius:12px;background:radial-gradient(ellipse at 90% 10%,#6d4c22 0%,transparent 45%),radial-gradient(ellipse at 10% 90%,#503414 0%,transparent 43%),linear-gradient(115deg,#1d1922,#302419 48%,#16151e);color:#ffebbd;box-shadow:inset 0 0 12px #ffcf7620,0 0 8px #d4a54c35;pointer-events:none;font-family:Cairo,system-ui,sans-serif;line-height:1;contain:paint}
-    #sara2027Banner[hidden],#sara2027Banner [hidden]{display:none!important}
+    #sara2027Banner[hidden],#sara2027Banner [hidden],body:has(#chat[hidden]) #sara2027Banner{display:none!important}
     #sara2027Banner::before{content:"";position:absolute;inset:-20% auto -20% 0;width:38%;z-index:-1;pointer-events:none;opacity:.33;background:linear-gradient(100deg,transparent,#ffe4a366 48%,transparent);transform:translateX(-120%) skewX(-21deg);animation:sara2027Sweep 6s ease-in-out infinite}
     @keyframes sara2027Sweep{0%,13%{transform:translateX(-120%) skewX(-21deg)}52%,100%{transform:translateX(420%) skewX(-21deg)}}
     #sara2027Banner .sara2027Intro,#sara2027Banner .sara2027Zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;text-align:center;white-space:nowrap}
@@ -35,7 +35,7 @@
     #sara2027Banner .sara2027Clock>div{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 1 54px;min-width:0;height:43px;padding:3px 4px;gap:3px;border:1px solid #d9ab5b;border-radius:8px;background:linear-gradient(155deg,#4b3823,#17131a 70%);box-shadow:inset 0 1px 0 #fff3,0 2px 4px #0005}
     #sara2027Banner .sara2027Clock b{font:900 clamp(19px,6vw,26px)/1 Cairo,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.3px;color:#fff3ce;text-shadow:0 0 5px #e0b34d55}
     #sara2027Banner .sara2027Clock>span{color:#eac67e;font-size:18px;font-weight:800;flex:none}
-    #sara2027Banner .sara2027Zone span{font-size:22px;color:#ffdf91;text-shadow:0 0 8px #dcae50;animation:sara2027SoftGlow 3.5s ease-in-out infinite}
+    #sara2027Banner .sara2027Zone{min-width:38px}#sara2027Banner .sara2027Zone span{font-size:24px;color:#ffdf91;text-shadow:0 0 8px #dcae50;animation:sara2027SoftGlow 3.5s ease-in-out infinite}
     @keyframes sara2027SoftGlow{0%,100%{opacity:.72;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
     #sara2027Banner .sara2027Welcome{display:grid;grid-template-columns:auto auto auto;align-items:center;justify-content:center;gap:3px 12px;width:100%;text-align:center;color:#fff0c9}
     #sara2027Banner .sara2027Welcome strong{display:flex;gap:7px;align-items:center;font-size:18px;font-weight:900;white-space:nowrap}#sara2027Banner .sara2027Welcome span{font-size:20px;color:#f6ca72}#sara2027Banner .sara2027Welcome small{grid-column:1/-1}
@@ -56,11 +56,11 @@
   const visible=()=>!document.hidden&&!document.fullscreenElement&&!document.webkitFullscreenElement;
   const serverNow=()=>serverAt+Math.max(0,performance.now()-serverPerf);
   function ownerControls(){
-    const owner=roomReady()&&window.saraBroadcastIsOwner?.()===true;
+    const owner=!chat.hidden&&window.saraBroadcastIsOwner?.()===true;
     wrap.hidden=!owner;
-    toggle.disabled=!ready;
+    toggle.disabled=!ready||!roomReady()||!socket.connected;
     toggle.textContent=enabled?'🎉 احتفال 2027: تشغيل':'🎉 احتفال 2027: إيقاف';
-    status.textContent=ready?'توقيت مكة المكرمة':'جاري التحقق من إعدادات الاحتفال…';
+    status.textContent=ready?'إعداد الاحتفال محفوظ':'جاري التحقق من إعدادات الاحتفال…';
   }
   function dismiss(){clearTimeout(closeTimer);layer?.remove();layer=null}
   function greeting(name){
@@ -89,7 +89,8 @@
   function clearTick(){clearTimeout(timer);timer=0}
   function tick(){
     clearTick();
-    if(!enabled||!roomReady()){restore();return}
+    // The last confirmed setting stays visible during a brief reconnect.
+    if(!enabled||!ready||chat.hidden){restore();return}
     banner.hidden=false;
     const delta=date-serverNow();
     if(delta>0){
@@ -100,7 +101,7 @@
       return;
     }
     intro.hidden=clock.hidden=zone.hidden=true;welcome.hidden=false;
-    if(claimed||inflight||!visible()||!socket.connected)return;
+    if(claimed||inflight||!roomReady()||!visible()||!socket.connected)return;
     const delay=retryAfter-performance.now();
     if(delay>0){timer=setTimeout(tick,delay);return}
     inflight=true;const g=generation;
@@ -113,15 +114,22 @@
     });
   }
   const sync=()=>{if(roomReady()&&socket.connected)socket.emit('sara2027Sync')};
+  const retrySync=()=>{clearTimeout(stateRetry);stateRetry=setTimeout(sync,16000)};
   socket.on('sara2027State',data=>{
     if(!roomReady()||!Number.isFinite(data?.now)||data.at!==date)return;
-    serverAt=data.now;serverPerf=performance.now();ready=data.ready===true;enabled=data.enabled===true;
+    serverAt=data.now;serverPerf=performance.now();
+    // A not-yet-loaded server must not overwrite a previously confirmed setting.
+    if(data.ready!==true){ownerControls();tick();retrySync();return}
+    clearTimeout(stateRetry);ready=true;enabled=data.enabled===true;
     if(!enabled)dismiss();
     ownerControls();tick();
   });
-  function reset(){generation++;inflight=false;claimed=false;retryAfter=0;ready=false;enabled=false;clearTick();restore();dismiss();ownerControls()}
-  socket.on('entered',()=>{reset();sync()});
-  socket.on('disconnect',reset);
+  function transportChanged(){
+    generation++;inflight=false;retryAfter=0;clearTimeout(stateRetry);
+    ownerControls();tick();
+  }
+  socket.on('entered',()=>{transportChanged();sync()});
+  socket.on('disconnect',transportChanged);
   socket.on('roleGranted',()=>{ownerControls();sync()});
   socket.on('roleRevoked',ownerControls);
   toggle.onclick=()=>{
